@@ -15,28 +15,33 @@ def beneficiaire():
     services = query("SELECT * FROM services ORDER BY position")
     form = request.form
     if request.method == "POST":
-        name = form.get("full_name", "").strip()
-        phone = form.get("phone", "").strip()
-        email = form.get("email", "").strip().lower()
-        city = form.get("city", "").strip()
-        address = form.get("address", "").strip()
-        group = next((x for x in groups if str(x["id"]) == form.get("target_group_id")), None)
-        need = form.get("need_type", "").strip()
+        name = (form.get("full_name") or "").strip()
+        phone = (form.get("phone") or "").strip()
+        email = (form.get("email") or "").strip().lower()
+        city = (form.get("city") or "").strip()
+        address = (form.get("address") or "").strip()
+        group = next((x for x in groups if str(x["id"]) == (form.get("target_group_id") or "")), None)
+        need = (form.get("need_type") or "").strip()
         if need == "other":
-            need = form.get("need_other", "").strip()
-        desc = form.get("description", "").strip()
-        family_size = form.get("family_size", "").strip()
-        children_ages = form.get("children_ages", "").strip()
+            need = (form.get("need_other") or "").strip()
+        desc = (form.get("description") or "").strip()
+        family_size = (form.get("family_size") or "").strip()
+        children_ages = (form.get("children_ages") or "").strip()
         consent = form.get("consent") == "on"
         error = None
-        if len(name) < 3 or len(phone) < 6 or not group or not need or len(desc) < 10 or not consent:
+        if len(name) < 3 or len(name) > 150 or len(phone) < 6 or len(phone) > 40 or not group or not need or len(need) > 200 or len(desc) < 10 or len(desc) > 4000 or not consent:
             error = t["f_required"]
-        elif email and not EMAIL_RE.match(email):
+        elif email and (len(email) > 150 or not EMAIL_RE.match(email)):
+            error = t["f_required"]
+        elif len(city) > 100 or len(address) > 300 or len(children_ages) > 200:
             error = t["f_required"]
         if error:
             flash(error, "error")
             return render_template("beneficiaire.html", groups=groups, services=services, form=form), 400
-        fam = int(family_size) if family_size.isdigit() and 0 < int(family_size) <= 50 else None
+        try:
+            fam = int(family_size) if family_size.isdigit() and 0 < int(family_size) <= 50 else None
+        except Exception:
+            fam = None
         ref = new_reference("BEN")
         execute(
             """INSERT INTO beneficiary_requests
@@ -62,19 +67,25 @@ def join():
     plist = query("SELECT id, slug, title_ar, title_fr FROM projects WHERE is_active ORDER BY position")
     form = request.form
     if request.method == "POST":
-        name = form.get("full_name", "").strip()
-        email = form.get("email", "").strip().lower()
-        phone = form.get("phone", "").strip()
-        city = form.get("city", "").strip()
+        name = (form.get("full_name") or "").strip()
+        email = (form.get("email") or "").strip().lower()
+        phone = (form.get("phone") or "").strip()
+        city = (form.get("city") or "").strip()
         rtype = form.get("request_type")
         if rtype not in ("volunteer", "member"):
             rtype = "volunteer"
-        pid = form.get("project_id")
-        pid = int(pid) if pid and pid.isdigit() and any(p["id"] == int(pid) for p in plist) else None
+        pid_raw = form.get("project_id")
+        pid = None
+        if pid_raw and str(pid_raw).isdigit():
+            pid_int = int(pid_raw)
+            if any(p["id"] == pid_int for p in plist):
+                pid = pid_int
         error = None
-        if len(name) < 3 or len(phone) < 6:
+        if len(name) < 3 or len(phone) < 6 or len(phone) > 40 or len(name) > 150:
             error = t["f_required"]
-        elif email and not EMAIL_RE.match(email):
+        elif email and (len(email) > 150 or not EMAIL_RE.match(email)):
+            error = t["f_required"]
+        elif len(city) > 100:
             error = t["f_required"]
         if error:
             flash(error, "error")
@@ -86,10 +97,10 @@ def join():
                 profession, skills, availability, motivation, lang, user_id)
                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
             (ref, rtype, name[:150], email[:150] or None, phone[:40], city[:100], pid,
-             form.get("profession", "").strip()[:120],
-             form.get("skills", "").strip(),
-             form.get("availability", "").strip()[:150],
-             form.get("motivation", "").strip(), g.lang,
+             (form.get("profession") or "").strip()[:120],
+             (form.get("skills") or "").strip(),
+             (form.get("availability") or "").strip()[:150],
+             (form.get("motivation") or "").strip(), g.lang,
              g.user["id"] if g.user else None),
         )
         notify_email("NADA — Nouvelle demande de bénévolat / adhésion", {
@@ -97,8 +108,8 @@ def join():
             "Type": "Adhésion" if rtype == "member" else "Bénévolat",
             "Nom": name, "Téléphone": phone, "E-mail": email, "Ville": city,
             "Projet": next((p["title_fr"] for p in plist if p["id"] == pid), ""),
-            "Disponibilité": form.get("availability", "").strip()[:150],
-            "Motivation": form.get("motivation", "").strip(),
+            "Disponibilité": (form.get("availability") or "").strip()[:150],
+            "Motivation": (form.get("motivation") or "").strip(),
             "Langue": g.lang,
         })
         flash(t["form_sent"].format(ref=ref), "success")

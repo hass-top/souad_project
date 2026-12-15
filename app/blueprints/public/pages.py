@@ -63,7 +63,7 @@ def contact():
         name, email, msg = (form.get(k, "").strip() for k in ("full_name", "email", "message"))
         if user:  # un membre connecté écrit toujours avec son propre compte
             name, email = user["full_name"], user["email"]
-        if not name or not EMAIL_RE.match(email) or len(msg) < 5:
+        if not name or len(name) > 150 or not EMAIL_RE.match(email) or len(email) > 150 or len(msg) < 5 or len(msg) > 4000:
             flash(t["f_required"], "error")
             return render_template("contact.html", s=settings(), form=form), 400
         execute(
