@@ -1,5 +1,5 @@
 """NADA Flask - Database connection management."""
-import os
+
 from . import db
 
 
@@ -8,15 +8,14 @@ def get_db():
     return db
 
 
-def close_db(error):
+def close_db(error=None):
     """Close database connection at end of request."""
-    pass  # SQLAlchemy handles this via teardown_appcontext
+    db.session.remove()
 
 
 def init_db(app):
     """Initialize database with the app."""
     db.init_app(app)
-    
+
     with app.app_context():
-        # Create all tables
         db.create_all()
