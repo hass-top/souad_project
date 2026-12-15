@@ -4,7 +4,7 @@ import secrets
 import time
 from collections import defaultdict
 
-from flask import abort, request, session
+from flask import flash, redirect, request, session, url_for
 
 from .config import MAX_FAILS, WINDOW
 
@@ -22,7 +22,6 @@ def check_csrf():
     if request.method == "POST":
         sent = request.form.get("csrf_token", "")
         if not hmac.compare_digest(sent, session.get("_csrf", "")):
-            from flask import flash, redirect, request, url_for
             try:
                 flash("Session expirée ou formulaire invalide. Veuillez réessayer.", "error")
             except Exception:
@@ -30,7 +29,7 @@ def check_csrf():
             ref = request.referrer
             if ref:
                 return redirect(ref)
-            return redirect(url_for("home"))
+            return redirect(url_for("root"))
 
 
 # ------------------------------------------------------- force brute
