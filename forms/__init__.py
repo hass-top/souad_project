@@ -1,1 +1,0 @@
-"""Forms initialization - NADA Association Website."""

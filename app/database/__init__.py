@@ -1,0 +1,1 @@
+"""NADA Flask - Database package initialization."""

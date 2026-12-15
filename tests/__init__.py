@@ -1,1 +1,0 @@
-"""Tests initialization - NADA Association Website."""

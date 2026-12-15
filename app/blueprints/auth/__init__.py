@@ -1,0 +1,1 @@
+"""NADA Flask - Auth blueprint package."""
