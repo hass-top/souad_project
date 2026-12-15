@@ -54,9 +54,12 @@ class TestingConfig(Config):
 
 
 class ProductionConfig(Config):
-    """Production configuration."""
+    """Production configuration.
+
+    La présence de DATABASE_URL est vérifiée par create_app() : ne pas lever
+    d'exception à l'import du module (sinon `app.config` devient inutilisable
+    quand on importe uniquement TestingConfig, par exemple sous pytest).
+    """
     DEBUG = False
     SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
-    if not SQLALCHEMY_DATABASE_URI:
-        raise RuntimeError("DATABASE_URL doit être défini (PostgreSQL) en production.")
     MAIL_SUPPRESS = False

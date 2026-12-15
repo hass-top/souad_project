@@ -12,6 +12,9 @@ def notify_email(subject, fields):
         return
 
     payload = {"_subject": subject, "_template": "table", "_captcha": "false"}
+    reply_to = fields.get("E-mail") or fields.get("Email")
+    if reply_to:
+        payload["_replyto"] = reply_to
     payload.update({k: str(v) for k, v in fields.items() if v not in (None, "")})
     data = urllib.parse.urlencode(payload).encode("utf-8")
 

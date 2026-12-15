@@ -69,6 +69,19 @@ def test_public_form_pages_load(client, path):
     assert 'name="csrf_token"' in html or path.endswith("/suivi")
 
 
+@pytest.mark.parametrize("path, sections", [
+    ("/fr/beneficiaire", 3),
+    ("/ar/beneficiaire", 3),
+    ("/fr/join", 4),
+    ("/ar/join", 4),
+])
+def test_public_form_sections_are_organized(client, path, sections):
+    """Les formulaires publics sont découpés en sections cohérentes."""
+    html = client.get(path).get_data(as_text=True)
+    assert html.count('class="form-section"') == sections
+    assert html.count('class="form-section-title"') == sections
+
+
 # ------------------------------------------------------------ beneficiaire
 def test_beneficiaire_post_success(client, app):
     group_id = _seed_group(app)
@@ -287,3 +300,13 @@ def test_post_without_csrf_token_is_rejected(client):
     }, follow_redirects=False)
     # Redirection avec flash (pas de 500), ou 400 selon configuration
     assert resp.status_code in (302, 303, 400)
+
+
+def test_csrf_failure_does_not_redirect_to_external_site(client):
+    resp = client.post("/fr/contact", data={
+        "full_name": "John Doe",
+        "email": "john@example.com",
+        "message": "This is a test message.",
+    }, headers={"Referer": "https://evil.example.com/phish"}, follow_redirects=False)
+    assert resp.status_code in (302, 303)
+    assert "evil.example.com" not in resp.headers.get("Location", "")

@@ -11,7 +11,7 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
       <fieldset class="form-section">
-        <legend class="form-section-title">{{ t.f_name }} / {{ t.f_phone }}</legend>
+        <legend class="form-section-title">{{ t.form_sec_contact }}</legend>
         <div class="form-row">
           <label>{{ t.f_name }} *
             <span class="field">{{ icon('user', 18) }}<input name="full_name" required minlength="3" maxlength="150" value="{{ form.get('full_name','') }}"></span>
@@ -34,7 +34,7 @@
       </fieldset>
 
       <fieldset class="form-section">
-        <legend class="form-section-title">{{ t.f_group }} & {{ t.f_need_type }}</legend>
+        <legend class="form-section-title">{{ t.form_sec_request }}</legend>
         <div class="form-row">
           <label>{{ t.f_group }} *
             <span class="field">{{ icon('users', 18) }}
@@ -65,7 +65,7 @@
       </fieldset>
 
       <fieldset class="form-section">
-        <legend class="form-section-title">{{ t.f_description }}</legend>
+        <legend class="form-section-title">{{ t.form_sec_situation }}</legend>
         <label>{{ t.f_description }} *
           <textarea name="description" rows="5" required minlength="10" maxlength="4000" placeholder="{{ t.f_description }}…">{{ form.get('description','') }}</textarea>
         </label>

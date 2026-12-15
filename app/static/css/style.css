@@ -425,6 +425,42 @@ a.card:hover .card-photo img { transform: scale(1.06); }
 .form label.check input { width: 18px; height: 18px; accent-color: var(--g-600); }
 .form input[type="color"] { padding: 4px; height: 50px; cursor: pointer; }
 
+/* ---------- sections de formulaire (fieldset / legend) ---------- */
+.form fieldset.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-inline-size: 0;   /* évite le min-width natif des fieldsets */
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.form fieldset.form-section + fieldset.form-section {
+  padding-top: 20px;
+  border-top: 1px dashed var(--line);
+}
+.form legend.form-section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font-size: .82em;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--g-700);
+}
+.lang-ar .form legend.form-section-title { letter-spacing: 0; }
+.form legend.form-section-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.form fieldset.form-section > label { margin: 0; }
+
 /* ---------- auth ---------- */
 .auth-section { padding: 64px 0 96px; background: radial-gradient(700px 400px at 80% 0%, var(--g-100), transparent 60%), radial-gradient(500px 400px at 0% 100%, var(--drop-100), transparent 60%); }
 .auth-wrap { display: grid; grid-template-columns: .9fr 1.1fr; max-width: 1020px; background: #fff; border-radius: var(--r-lg); box-shadow: var(--sh-3); border: 1px solid var(--line); overflow: hidden; }

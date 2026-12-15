@@ -24,7 +24,7 @@
       </fieldset>
 
       <fieldset class="form-section">
-        <legend class="form-section-title">{{ t.f_name }}</legend>
+        <legend class="form-section-title">{{ t.form_sec_contact }}</legend>
         <div class="form-row">
           <label>{{ t.f_name }} *
             <span class="field">{{ icon('user', 18) }}<input name="full_name" required minlength="3" maxlength="150" value="{{ form.get('full_name','') }}"></span>
@@ -44,7 +44,7 @@
       </fieldset>
 
       <fieldset class="form-section">
-        <legend class="form-section-title">{{ t.f_profession }} / {{ t.f_availability }}</legend>
+        <legend class="form-section-title">{{ t.form_sec_experience }}</legend>
         <div class="form-row">
           <label>{{ t.f_profession }}
             <span class="field">{{ icon('award', 18) }}<input name="profession" maxlength="120" value="{{ form.get('profession','') }}"></span>
@@ -66,7 +66,7 @@
       </fieldset>
 
       <fieldset class="form-section">
-        <legend class="form-section-title">{{ t.f_skills }} / {{ t.f_motivation }}</legend>
+        <legend class="form-section-title">{{ t.form_sec_motivation }}</legend>
         <label>{{ t.f_skills }}
           <textarea name="skills" rows="3" maxlength="2000">{{ form.get('skills','') }}</textarea>
         </label>

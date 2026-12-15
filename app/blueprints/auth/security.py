@@ -37,7 +37,11 @@ def check_csrf():
         except Exception:
             ref = None
         if ref:
-            return redirect(ref)
+            # Évite les redirections ouvertes : uniquement le même hôte.
+            from urllib.parse import urlsplit
+
+            if urlsplit(ref).netloc in ("", request.host):
+                return redirect(ref)
         return redirect(url_for("root"))
     return None
 
