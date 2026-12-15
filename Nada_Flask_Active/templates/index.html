@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="grid-dots"></span></div>
+  <div class="container hero-grid">
+    <div class="hero-text reveal">
+      <span class="kicker">{{ icon('sparkles', 16) }} {{ t.hero_kicker }}</span>
+      <h1>{{ s.name }}</h1>
+      <p class="hero-mission">{{ icon('quote', 22) }}<span>{{ s.mission }}</span></p>
+      <p class="lead">{{ s.about }}</p>
+      <div class="hero-actions">
+        <a class="btn btn-lg" href="{{ url_for('projects') }}">{{ t.hero_cta_projects }} {{ icon('arrow', 18, 'flip') }}</a>
+        <a class="btn btn-lg btn-ghost" href="{{ url_for('join') }}">{{ icon('heart', 18) }} {{ t.hero_cta_join }}</a>
+      </div>
+      <ul class="hero-trust">
+        {% for gr in groups[:3] %}<li>{{ icon('check-circle', 18) }} {{ L(gr, 'name') }}</li>{% endfor %}
+      </ul>
+    </div>
+
+    <div class="hero-visual reveal" aria-hidden="true">
+      <div class="orb">
+        <span class="ring r1"></span><span class="ring r2"></span>
+        <span class="drop-wrap"><svg class="drop-svg" viewBox="0 0 200 240" preserveAspectRatio="xMidYMid meet" focusable="false" aria-hidden="true">
+          <defs>
+            <linearGradient id="dropFill" x1="0.15" y1="0" x2="0.6" y2="1">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset="0.45" stop-color="#e9f8ff"/>
+              <stop offset="1" stop-color="#a3d6ee"/>
+            </linearGradient>
+            <radialGradient id="dropShine" cx="0.32" cy="0.2" r="0.6">
+              <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+              <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <path d="M100 4 C 41.4 57.7 12 104.1 12 143.2 C 12 202 53.8 240 100 240 C 146.2 240 188 202 188 143.2 C 188 104.1 158.6 57.7 100 4 Z" fill="url(#dropFill)" stroke="#6fb6d6" stroke-width="2.4"/>
+          <path d="M100 4 C 41.4 57.7 12 104.1 12 143.2 C 12 202 53.8 240 100 240 C 146.2 240 188 202 188 143.2 C 188 104.1 158.6 57.7 100 4 Z" fill="url(#dropShine)"/>
+          <ellipse cx="62" cy="182" rx="22" ry="34" fill="#ffffff" opacity="0.45" transform="rotate(24 62 182)"/>
+        </svg><img class="drop-logo" src="{{ url_for('static', filename='img/logo-mark.png') }}" alt="" aria-hidden="true"></span>
+      </div>
+      <div class="float-card fc1">
+        <span class="fc-ico">{{ icon('calendar', 20) }}</span>
+        <div><b>{{ s.founded }}</b><small>{{ t.stat_founded }}</small></div>
+      </div>
+      <div class="float-card fc2">
+        <span class="fc-ico alt">{{ icon('heart', 20) }}</span>
+        <div><b>{{ projects|length }}</b><small>{{ t.stat_projects }}</small></div>
+      </div>
+      <div class="float-card fc3">
+        <span class="fc-ico blue">{{ icon('users', 20) }}</span>
+        <div><b>{{ groups|length }}</b><small>{{ t.stat_groups }}</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="container stats-grid">
+    {% for val, label, ic, href in [(s.founded, t.stat_founded, 'calendar', url_for('about') ~ '#history'), (projects|length, t.stat_projects, 'layers', url_for('projects')),
+                              (groups|length, t.stat_groups, 'users', url_for('home') ~ '#publics'), (activities_count, t.stat_activities, 'sparkles', url_for('activities'))] %}
+      <a class="stat reveal" href="{{ href }}">
+        <span class="stat-ico">{{ icon(ic, 24) }}</span>
+        <div><b data-count="{{ val }}">{{ val }}</b><span>{{ label }}</span></div>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section section-soft">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">{{ icon('users', 16) }} {{ t.office_title }}</span>
+      <h2>{{ t.office_title }}</h2>
+      <p>{{ t.office_sub }}</p>
+    </div>
+    <div class="office-grid office-grid-2">
+      {% for m in site_office %}
+      <article class="office-card reveal">
+        {% if m.photo %}
+        <div class="office-photo"><img src="{{ url_for('static', filename='img/photos/' ~ m.photo) }}" alt="{{ L(m, 'name') }}" loading="lazy"></div>
+        {% else %}
+        <div class="card-icon">{{ icon('user', 26) }}</div>
+        {% endif %}
+        <h3>{{ L(m, 'name') }}</h3>
+        <p>{{ L(m, 'role') }}</p>
+      </article>
+      {% endfor %}
+    </div>
+
+    <div class="team-block-head reveal">
+      <h3>{{ t.project_leads_title }}</h3>
+      <p>{{ t.project_leads_sub }}</p>
+    </div>
+    <div class="office-grid office-grid-4">
+      {% for m in site_project_leads %}
+      <article class="office-card reveal">
+        {% if m.photo %}
+        <div class="office-photo"><img src="{{ url_for('static', filename='img/photos/' ~ m.photo) }}" alt="{{ L(m, 'name') }}" loading="lazy"></div>
+        {% else %}
+        <div class="office-photo"><img src="{{ url_for('static', filename='img/photos/team-anonymous.jpg') }}" alt="{{ L(m, 'name') }}" loading="lazy"></div>
+        {% endif %}
+        <h3>{{ L(m, 'name') }}</h3>
+        <p>{{ L(m, 'role') }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">{{ icon('layers', 16) }} {{ t.eb_projects }}</span>
+      <h2>{{ t.projects_title }}</h2>
+      <p>{{ t.projects_sub }}</p>
+    </div>
+    <div class="cards cards-4">
+      {% for p in projects %}
+      <a class="card project-card reveal" href="{{ url_for('project_detail', slug=p.slug) }}" style="--accent: {{ p.color }}">
+        {% set photo = project_photos.get(p.slug) %}
+        {% if photo %}
+        <span class="card-photo"><img src="{{ url_for('static', filename='img/photos/' ~ photo) }}" alt="{{ L(p, 'title') }}" loading="lazy"></span>
+        {% endif %}
+        <div class="card-top">
+          <div class="card-icon {{ 'has-logo' if project_logos.get(p.slug) }}">
+            {% if project_logos.get(p.slug) %}
+            <img src="{{ url_for('static', filename='img/logos/' ~ project_logos[p.slug]) }}" alt="{{ L(p, 'title') }}" loading="lazy">
+            {% else %}{{ icon(p.icon, 28) }}{% endif %}
+          </div>
+          <span class="card-num">0{{ loop.index }}</span>
+        </div>
+        <h3>{{ L(p, 'title') }}</h3>
+        <p>{{ L(p, 'description')|truncate(115) }}</p>
+        <span class="more">{{ t.read_more }} {{ icon('arrow', 16, 'flip') }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="mission-band">
+  <div class="container mission-inner reveal">
+    <span class="mission-quote">{{ icon('quote', 54) }}</span>
+    <div>
+      <span class="eyebrow light">{{ icon('target', 16) }} {{ t.our_mission }}</span>
+      <blockquote>{{ s.mission }}</blockquote>
+    </div>
+    <a class="btn btn-light" href="{{ url_for('about') }}">{{ t.who_we_are }} {{ icon('arrow', 18, 'flip') }}</a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">{{ icon('sparkles', 16) }} {{ t.gallery_title }}</span>
+      <h2>{{ t.gallery_title }}</h2>
+      <p>{{ t.gallery_sub }}</p>
+    </div>
+    <div class="photo-gallery">
+      <figure class="photo-tile photo-tile-main reveal">
+        <img src="{{ url_for('static', filename='img/photos/gallery-1.jpg') }}" alt="{{ t.gallery_c1_title }}" loading="lazy">
+        <figcaption><b>{{ t.gallery_c1_title }}</b><span>{{ t.gallery_c1_text }}</span></figcaption>
+      </figure>
+      <figure class="photo-tile reveal">
+        <img src="{{ url_for('static', filename='img/photos/gallery-2.jpg') }}" alt="{{ t.gallery_c2_title }}" loading="lazy">
+        <figcaption><b>{{ t.gallery_c2_title }}</b><span>{{ t.gallery_c2_text }}</span></figcaption>
+      </figure>
+      <figure class="photo-tile reveal">
+        <img src="{{ url_for('static', filename='img/photos/gallery-3.jpg') }}" alt="{{ t.gallery_c3_title }}" loading="lazy">
+        <figcaption><b>{{ t.gallery_c3_title }}</b><span>{{ t.gallery_c3_text }}</span></figcaption>
+      </figure>
+    </div>
+
+    <div class="video-head reveal">
+      <h3>{{ t.video_head }}</h3>
+      <p>{{ t.video_sub }}</p>
+    </div>
+    <div class="video-gallery">
+      {% for v in site_videos %}
+      <figure class="video-tile reveal">
+        <div class="video-frame"><video controls preload="none" playsinline title="{{ L(v, 'title') }}" poster="{{ url_for('static', filename='img/video/video-' ~ v.slug ~ '.jpg') }}"><source src="{{ url_for('static', filename='video/' ~ v.slug ~ '.mp4') }}" type="video/mp4">{{ L(v, 'title') }}</video></div>
+        <figcaption><b>{{ L(v, 'title') }}</b><span>{{ L(v, 'sub') }}</span></figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft" id="publics">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">{{ icon('users', 16) }} {{ t.eb_groups }}</span>
+      <h2>{{ t.target_groups }}</h2>
+      <p>{{ t.target_groups_sub }}</p>
+    </div>
+    <div class="groups">
+      {% for gr in groups %}
+      <div class="group reveal"><span class="group-ico">{{ icon(gr.icon, 28) }}</span><span>{{ L(gr, 'name') }}</span></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">{{ icon('hand', 16) }} {{ t.eb_services }}</span>
+      <h2>{{ t.services_title }}</h2>
+      <p>{{ t.services_sub }}</p>
+    </div>
+    <div class="cards cards-4">
+      {% for sv in services %}
+      <div class="card mini reveal">
+        <div class="card-icon">{{ icon(sv.icon, 24) }}</div>
+        <p>{{ L(sv, 'title') }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="center"><a class="btn btn-ghost" href="{{ url_for('activities') }}">{{ t.read_more }} {{ icon('arrow', 18, 'flip') }}</a></div>
+  </div>
+</section>
+
+{% include "_cta.html" %}
+{% endblock %}

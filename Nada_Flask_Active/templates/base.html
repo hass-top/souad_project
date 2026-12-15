@@ -1,0 +1,143 @@
+{% from "_icons.html" import icon %}<!doctype html>
+<html lang="{{ lang }}" dir="{{ t.dir }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ t.site_full }}{% endblock %}</title>
+  <meta name="description" content="{{ t.site_full }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ t.site_name }}">
+  <meta property="og:title" content="{% block og_title %}{{ t.site_full }}{% endblock %}">
+  <meta property="og:description" content="{{ t.site_full }}">
+  <meta property="og:locale" content="{{ 'ar_MA' if lang == 'ar' else 'fr_MA' }}">
+  <meta property="og:url" content="{{ request.url_root }}">
+  <meta property="og:image" content="{{ url_for('static', filename='img/logo.png', _external=True) }}">
+  <meta name="theme-color" content="#137a3a">
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+{% set ep = request.endpoint or '' %}
+<body class="lang-{{ lang }}">
+  <a class="skip" href="#main">{{ t.nav_home }}</a>
+
+  <header class="header" id="header">
+    <div class="container nav">
+      <a class="brand" href="{{ url_for('home') }}">
+        <img src="{{ url_for('static', filename='img/logo-mark.png') }}" alt="" width="58" height="42">
+        <span class="brand-text"><b>{{ t.site_name }}</b><small>{{ t.brand_tagline }}</small></span>
+      </a>
+
+      <nav class="menu" id="menu" aria-label="Menu">
+        <div class="menu-links">
+          {% for e, label, ic in [('home', t.nav_home, 'home'), ('about', t.nav_about, 'info'),
+                                  ('projects', t.nav_projects, 'layers'), ('activities', t.nav_activities, 'sparkles'),
+                                  ('contact', t.nav_contact, 'mail')] %}
+            <a href="{{ url_for(e) }}" class="nav-link {{ 'active' if ep == e or (e == 'projects' and ep == 'project_detail') }}">
+              {{ icon(ic, 18, 'nav-ico') }}<span>{{ label }}</span></a>
+          {% endfor %}
+        </div>
+
+        <div class="menu-actions">
+          <a href="{{ switch_url() }}" class="lang-switch" title="{{ t.other_lang_label }}">{{ icon('globe', 17) }}<span>{{ t.other_lang_label }}</span></a>
+          {% if current_user %}
+            {% if current_user.role == 'admin' %}
+              <a href="{{ url_for('admin.dashboard') }}" class="icon-btn {{ 'active' if ep.startswith('admin.') }}" title="{{ t.admin }}">{{ icon('dashboard', 19) }}<span class="only-mobile">{{ t.admin }}</span></a>
+            {% endif %}
+            <a href="{{ url_for('auth.account') }}" class="user-chip {{ 'active' if ep in ('auth.account', 'auth.settings') }}" title="{{ t.nav_account }}">
+              <span class="avatar">{{ current_user.full_name[:1]|upper }}</span>
+              <span class="user-name">{{ current_user.full_name.split()[0] }}</span>
+            </a>
+            <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="icon-btn danger" title="{{ t.nav_logout }}">{{ icon('logout', 19) }}<span class="only-mobile">{{ t.nav_logout }}</span></button>
+            </form>
+          {% endif %}
+          <a href="{{ url_for('track') }}" class="nav-link {{ 'active' if ep == 'track' }}">{{ icon('search', 18) }}<span>{{ t.nav_track }}</span></a>
+          <a href="{{ url_for('join') }}" class="btn btn-sm {{ 'active' if ep == 'join' }}">{{ icon('heart', 17) }} {{ t.nav_join }}</a>
+        </div>
+      </nav>
+
+      <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% if msgs %}
+    <div class="flash-wrap" role="status">
+      {% for cat, m in msgs %}
+        <div class="flash flash-{{ cat }}">
+          {{ icon('check-circle' if cat == 'success' else 'alert', 20) }}
+          <span>{{ m }}</span>
+          <button class="flash-close" aria-label="close">{{ icon('x', 16) }}</button>
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  <main id="main">{% block content %}{% endblock %}</main>
+
+  <footer class="footer">
+    <div class="footer-glow"></div>
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="{{ t.site_full }}"></div>
+        <p>{{ t.footer_about }}</p>
+        <p class="quote">{{ icon('quote', 18) }} {{ t.slogan }}</p>
+      </div>
+      <div>
+        <h3>{{ t.footer_links }}</h3>
+        <ul class="flinks">
+          <li><a href="{{ url_for('about') }}">{{ icon('chevron', 14) }}{{ t.nav_about }}</a></li>
+          <li><a href="{{ url_for('projects') }}">{{ icon('chevron', 14) }}{{ t.nav_projects }}</a></li>
+          <li><a href="{{ url_for('activities') }}">{{ icon('chevron', 14) }}{{ t.nav_activities }}</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>{{ t.footer_participate }}</h3>
+        <ul class="flinks">
+          <li><a href="{{ url_for('beneficiaire') }}">{{ icon('chevron', 14) }}{{ t.footer_beneficiary }}</a></li>
+          <li><a href="{{ url_for('join') }}">{{ icon('chevron', 14) }}{{ t.footer_join }}</a></li>
+          <li><a href="{{ url_for('track') }}">{{ icon('chevron', 14) }}{{ t.footer_track }}</a></li>
+          {% if current_user %}
+            <li><a href="{{ url_for('auth.account') }}">{{ icon('chevron', 14) }}{{ t.nav_account }}</a></li>
+          {% endif %}
+        </ul>
+      </div>
+      <div>
+        <h3>{{ t.footer_contact }}</h3>
+        <ul class="fcontact">
+          <li>{{ icon('phone', 18) }}<a href="tel:{{ site_contact.phone }}" dir="ltr">{{ site_contact.phone_display }}</a></li>
+          <li>{{ icon('pin', 18) }}<a href="{{ site_contact.maps }}" target="_blank" rel="noopener">{{ t.contact_map_link }}</a></li>
+          <li>{{ icon('facebook', 18) }}<a href="{{ site_contact.facebook }}" target="_blank" rel="noopener">{{ t.contact_facebook }}</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© {{ year }} {{ t.site_full }} — {{ t.footer_rights }}</span>
+      {% if not current_user %}
+        <a class="footer-admin-link" href="{{ url_for('auth.login') }}">{{ icon('login', 14) }} {{ t.footer_admin_login }}</a>
+      {% endif %}
+      <span class="since">{{ icon('calendar', 15) }} {{ t.hero_kicker }}</span>
+    </div>
+  </footer>
+
+  <button class="to-top" id="toTop" aria-label="top">{{ icon('arrow-up', 20) }}</button>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "NGO",
+    "name": {{ t.site_full|tojson }},
+    "url": {{ request.url_root|tojson }},
+    "logo": {{ url_for('static', filename='img/logo.png', _external=True)|tojson }},
+    "telephone": {{ site_contact.phone|tojson }},
+    "sameAs": [{{ site_contact.facebook|tojson }}],
+    "hasMap": {{ site_contact.maps|tojson }}
+  }
+  </script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

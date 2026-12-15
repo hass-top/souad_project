@@ -1,0 +1,54 @@
+{% extends "admin/_layout.html" %}
+{% from "_ui.html" import badge with context %}
+{% block admin %}
+<div class="admin-head"><h1>{{ t.adm_dashboard }}</h1></div>
+
+<div class="kpis">
+  <a class="kpi" href="{{ url_for('admin.messages', filter='unread') }}">
+    <b>{{ c.unread }}</b><span>{{ t.adm_unread }}</span><small>{{ t.adm_total }} : {{ c.messages }}</small></a>
+  <a class="kpi" href="{{ url_for('admin.requests_list', status='new') }}">
+    <b>{{ c.new_requests }}</b><span>{{ t.adm_new_requests }}</span><small>{{ t.adm_total }} : {{ c.requests }}</small></a>
+  <a class="kpi" href="{{ url_for('admin.volunteers', status='pending') }}">
+    <b>{{ c.pending }}</b><span>{{ t.adm_pending }}</span><small>{{ t.adm_total }} : {{ c.volunteers }}</small></a>
+  <a class="kpi" href="{{ url_for('admin.users') }}">
+    <b>{{ c.users }}</b><span>{{ t.adm_users }}</span><small>{{ t.role_admin }} : {{ c.admins }}</small></a>
+  <a class="kpi" href="{{ url_for('admin.projects') }}">
+    <b>{{ c.active_projects }}</b><span>{{ t.adm_active_projects }}</span><small>{{ t.adm_total }} : {{ c.projects }}</small></a>
+</div>
+
+<div class="account-grid">
+  <div class="card">
+    <div class="item-head"><h2 class="h-line">{{ t.adm_latest_messages }}</h2>
+      <a class="more" href="{{ url_for('admin.messages') }}">{{ t.adm_see_all }}</a></div>
+    {% for m in last_messages %}
+      <div class="item">
+        <div class="item-head"><b>{{ m.full_name }}</b>{{ badge('replied' if m.reply else ('read' if m.is_read else 'unread')) }}</div>
+        <p class="muted clamp">{{ m.subject or m.message }}</p>
+        <span class="muted small" dir="ltr">{{ m.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+      </div>
+    {% else %}<p class="muted">{{ t.adm_none }}</p>{% endfor %}
+  </div>
+  <div class="card">
+    <div class="item-head"><h2 class="h-line">{{ t.adm_latest_pending }}</h2>
+      <a class="more" href="{{ url_for('admin.volunteers', status='pending') }}">{{ t.adm_see_all }}</a></div>
+    {% for v in last_volunteers %}
+      <div class="item">
+        <div class="item-head"><b>{{ v.full_name }}</b>{{ badge(v.status) }}</div>
+        <p class="muted">{{ L(v, 'title') if v.title_ar else t.f_project_any }}</p>
+        <span class="muted small" dir="ltr">{{ v.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+      </div>
+    {% else %}<p class="muted">{{ t.adm_none }}</p>{% endfor %}
+  </div>
+  <div class="card">
+    <div class="item-head"><h2 class="h-line">{{ t.adm_requests }}</h2>
+      <a class="more" href="{{ url_for('admin.requests_list') }}">{{ t.adm_see_all }}</a></div>
+    {% for r in last_requests %}
+      <div class="item">
+        <div class="item-head"><b>{{ r.full_name }}</b>{{ badge(r.status) }}</div>
+        <p class="muted clamp">{{ r.need_type }}</p>
+        <span class="muted small" dir="ltr">{{ r.reference }} · {{ r.created_at.strftime('%Y-%m-%d') }}</span>
+      </div>
+    {% else %}<p class="muted">{{ t.adm_none }}</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

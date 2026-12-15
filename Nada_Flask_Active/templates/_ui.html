@@ -1,0 +1,19 @@
+{# Petits composants réutilisables #}
+
+{% macro csrf() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro badge(status) -%}
+<span class="badge badge-{{ status }}">{{ t['st_' ~ status] }}</span>
+{%- endmacro %}
+
+{# Bouton qui envoie un POST (avec CSRF, retour à la page courante, confirmation optionnelle) #}
+{% macro post_btn(action, label, cls='btn btn-xs', confirm=False, fields={}) -%}
+<form method="post" action="{{ action }}" class="inline"{% if confirm %} data-confirm="{{ t.adm_confirm }}"{% endif %}>
+  {{ csrf() }}
+  <input type="hidden" name="back" value="{{ request.full_path.rstrip('?') }}">
+  {% for k, v in fields.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  <button type="submit" class="{{ cls }}">{{ label }}</button>
+</form>
+{%- endmacro %}

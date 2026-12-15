@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_ui.html" import badge, post_btn with context %}
+{% block title %}{{ t.acc_title }} — {{ t.site_name }}{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1>{{ t.acc_hello }} {{ current_user.full_name }}</h1>
+    <p dir="auto">{{ current_user.email }} · {{ t.acc_member_since }} {{ current_user.created_at.strftime('%Y-%m-%d') }}
+      · <span class="role-pill">{{ t['role_' ~ current_user.role] }}</span></p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="account-actions">
+      <a class="btn btn-sm" href="{{ url_for('join') }}">{{ icon('hand', 18) }} {{ t.acc_new_app }}</a>
+      <a class="btn btn-sm btn-ghost" href="{{ url_for('contact') }}">{{ icon('mail', 18) }} {{ t.acc_new_message }}</a>
+      <a class="btn btn-sm btn-ghost" href="{{ url_for('auth.settings') }}">{{ icon('pen', 18) }} {{ t.acc_settings }}</a>
+      {% if current_user.role == 'admin' %}
+        <a class="btn btn-sm btn-ghost" href="{{ url_for('admin.dashboard') }}">{{ icon('compass', 18) }} {{ t.adm_dashboard }}</a>
+      {% endif %}
+    </div>
+
+    <div class="account-grid">
+      <div class="card">
+        <h2 class="h-line">{{ t.acc_my_apps }} ({{ applications|length }})</h2>
+        {% for a in applications %}
+          <div class="item">
+            <div class="item-head">
+              <b>{{ L(a, 'title') if a.title_ar else t.f_project_any }}</b>
+              {{ badge(a.status) }}
+            </div>
+            {% if a.motivation %}<p class="muted pre">{{ a.motivation }}</p>{% endif %}
+            <div class="item-foot">
+              <span class="muted" dir="ltr">{{ a.created_at.strftime('%Y-%m-%d') }}</span>
+              {% if a.status == 'pending' %}
+                {{ post_btn(url_for('auth.cancel_application', vid=a.id), t.acc_cancel, 'btn btn-xs btn-ghost', confirm=True) }}
+              {% endif %}
+            </div>
+          </div>
+        {% else %}
+          <p class="muted">{{ t.acc_no_apps }}</p>
+        {% endfor %}
+      </div>
+
+      <div class="card">
+        <h2 class="h-line">{{ t.acc_my_messages }} ({{ messages|length }})</h2>
+        {% for m in messages %}
+          <div class="item">
+            <div class="item-head">
+              <b>{{ m.subject or '—' }}</b>
+              {{ badge('replied' if m.reply else ('read' if m.is_read else 'unread')) }}
+            </div>
+            <p class="muted pre">{{ m.message }}</p>
+            {% if m.reply %}
+              <div class="reply"><b>{{ t.acc_reply }}</b><p class="pre">{{ m.reply }}</p></div>
+            {% endif %}
+            <div class="item-foot"><span class="muted" dir="ltr">{{ m.created_at.strftime('%Y-%m-%d %H:%M') }}</span></div>
+          </div>
+        {% else %}
+          <p class="muted">{{ t.acc_no_messages }}</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

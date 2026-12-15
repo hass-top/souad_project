@@ -1,0 +1,20 @@
+# Secrets et configuration locale
+.env
+
+# Environnements virtuels
+.venv/
+.venv.broken/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Logs et fichiers d'exécution
+*.log
+.nada.pid
+
+# Sauvegardes de la base
+sauvegardes/
+*.dump

@@ -1,0 +1,33 @@
+{% extends "admin/_layout.html" %}
+{% from "_ui.html" import csrf with context %}
+{% block admin %}
+<div class="admin-head">
+  <h1>{{ t.adm_edit_project if pid else t.adm_new_project }}</h1>
+  <a class="btn btn-sm btn-ghost" href="{{ url_for('admin.projects') }}">{{ t.adm_back }}</a>
+</div>
+
+<form class="form card" method="post" novalidate data-validate>
+  {{ csrf() }}
+  <label>{{ t.adm_slug }} *
+    <input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="80" value="{{ p.slug or '' }}" dir="ltr"></label>
+  <div class="form-row">
+    <label>{{ t.adm_title_ar }} *<input name="title_ar" required maxlength="200" value="{{ p.title_ar or '' }}" dir="rtl"></label>
+    <label>{{ t.adm_title_fr }} *<input name="title_fr" required maxlength="200" value="{{ p.title_fr or '' }}" dir="ltr"></label>
+  </div>
+  <div class="form-row">
+    <label>{{ t.adm_desc_ar }} *<textarea name="description_ar" rows="6" required dir="rtl">{{ p.description_ar or '' }}</textarea></label>
+    <label>{{ t.adm_desc_fr }} *<textarea name="description_fr" rows="6" required dir="ltr">{{ p.description_fr or '' }}</textarea></label>
+  </div>
+  <div class="form-row form-row-3">
+    <label>{{ t.adm_icon }}
+      <select name="icon">
+        {% for ic in icons %}<option value="{{ ic }}" {{ 'selected' if ic == p.icon }}>{{ ic }}</option>{% endfor %}
+      </select></label>
+    <label>{{ t.adm_color }}<input name="color" type="color" value="{{ p.color or '#1f9d55' }}"></label>
+    <label>{{ t.adm_position }}<input name="position" type="number" value="{{ p.position or 0 }}"></label>
+  </div>
+  <label class="check"><input type="checkbox" name="is_active" {{ 'checked' if p.is_active }}> {{ t.adm_visible }}</label>
+  <p class="form-error" hidden>{{ t.f_required }}</p>
+  <button class="btn" type="submit">{{ t.acc_save }}</button>
+</form>
+{% endblock %}

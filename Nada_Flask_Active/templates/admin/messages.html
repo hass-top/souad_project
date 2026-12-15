@@ -1,0 +1,50 @@
+{% extends "admin/_layout.html" %}
+{% from "_ui.html" import badge, post_btn, csrf with context %}
+{% block admin %}
+<div class="admin-head">
+  <h1>{{ t.adm_messages }} ({{ messages|length }})</h1>
+  <div class="filters">
+    <a class="pill {{ 'active' if not only_unread }}" href="{{ url_for('admin.messages') }}">{{ t.adm_all }}</a>
+    <a class="pill {{ 'active' if only_unread }}" href="{{ url_for('admin.messages', filter='unread') }}">{{ t.adm_only_unread }}</a>
+  </div>
+</div>
+<p class="muted small">{{ t.adm_reply_note }}</p>
+
+{% for m in messages %}
+  <article class="card msg-card {{ 'unread' if not m.is_read }}">
+    <div class="item-head">
+      <div>
+        <b>{{ m.full_name }}</b>
+        {% if m.user_id %}<span class="role-pill">{{ icon('users', 14) }}</span>{% endif %}
+        <div class="muted small">
+          <a href="mailto:{{ m.email }}" dir="ltr">{{ m.email }}</a>{% if m.phone %} · <span dir="ltr">{{ m.phone }}</span>{% endif %}
+          · <span dir="ltr">{{ m.created_at.strftime('%Y-%m-%d %H:%M') }}</span> · {{ m.lang|upper }}
+        </div>
+      </div>
+      {{ badge('replied' if m.reply else ('read' if m.is_read else 'unread')) }}
+    </div>
+    {% if m.subject %}<h3>{{ m.subject }}</h3>{% endif %}
+    <p class="pre">{{ m.message }}</p>
+
+    {% if m.reply %}
+      <div class="reply"><b>{{ t.acc_reply }}</b> <span class="muted small" dir="ltr">{{ m.replied_at.strftime('%Y-%m-%d %H:%M') }}</span><p class="pre">{{ m.reply }}</p></div>
+    {% endif %}
+
+    <details class="reply-box">
+      <summary class="btn btn-xs btn-ghost">{{ t.adm_reply }}</summary>
+      <form class="form" method="post" action="{{ url_for('admin.message_reply', mid=m.id) }}">
+        {{ csrf() }}<input type="hidden" name="back" value="{{ request.full_path.rstrip('?') }}">
+        <textarea name="reply" rows="3" required placeholder="{{ t.adm_reply_ph }}">{{ m.reply or '' }}</textarea>
+        <button class="btn btn-sm" type="submit">{{ t.f_send }}</button>
+      </form>
+    </details>
+
+    <div class="row-actions">
+      {{ post_btn(url_for('admin.message_read', mid=m.id), t.adm_mark_unread if m.is_read else t.adm_mark_read, 'btn btn-xs btn-ghost') }}
+      {{ post_btn(url_for('admin.message_delete', mid=m.id), t.adm_delete, 'btn btn-xs btn-danger', confirm=True) }}
+    </div>
+  </article>
+{% else %}
+  <p class="muted center">{{ t.adm_none }}</p>
+{% endfor %}
+{% endblock %}

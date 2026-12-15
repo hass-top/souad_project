@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}{{ t.ben_title }} — {{ t.site_name }}{% endblock %}
+{% block content %}
+{% with ph_title=t.ben_title, ph_sub=t.ben_sub, ph_icon='hand' %}{% include "_page_hero.html" %}{% endwith %}
+
+<section class="section">
+  <div class="container narrow">
+    <p class="form-intro reveal">{{ icon('info', 18) }} {{ t.ben_intro }}</p>
+    <form class="form card reveal" method="post" novalidate data-validate>
+      <h2>{{ icon('hand', 22) }} {{ t.ben_title }}</h2>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-row">
+        <label>{{ t.f_name }} *
+          <span class="field">{{ icon('user', 18) }}<input name="full_name" required minlength="3" maxlength="150" value="{{ form.get('full_name','') }}"></span>
+        </label>
+        <label>{{ t.f_phone }} *
+          <span class="field">{{ icon('phone', 18) }}<input name="phone" type="tel" required minlength="6" maxlength="40" value="{{ form.get('phone','') }}" dir="ltr"></span>
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label>{{ t.f_email }} <small>({{ t.f_optional }})</small>
+          <span class="field">{{ icon('mail', 18) }}<input name="email" type="email" maxlength="150" value="{{ form.get('email','') }}" dir="ltr"></span>
+        </label>
+        <label>{{ t.f_city }}
+          <span class="field">{{ icon('pin', 18) }}<input name="city" maxlength="100" value="{{ form.get('city','') }}"></span>
+        </label>
+      </div>
+
+      <label>{{ t.f_address }}
+        <span class="field">{{ icon('home', 18) }}<input name="address" maxlength="300" value="{{ form.get('address','') }}"></span>
+      </label>
+
+      <div class="form-row">
+        <label>{{ t.f_group }} *
+          <span class="field">{{ icon('users', 18) }}
+            <select name="target_group_id" required>
+              <option value="">{{ t.f_group_ph }}</option>
+              {% for grp in groups %}
+                <option value="{{ grp.id }}" {{ 'selected' if form.get('target_group_id')|string == grp.id|string }}>{{ L(grp, 'name') }}</option>
+              {% endfor %}
+            </select>
+          </span>
+        </label>
+        <label>{{ t.f_need_type }} *
+          <span class="field">{{ icon('hand', 18) }}
+            <select name="need_type" required>
+              <option value="">{{ t.f_need_ph }}</option>
+              {% for srv in services %}
+                {% set srv_title = L(srv, 'title') %}
+                <option value="{{ srv_title }}" {{ 'selected' if form.get('need_type') == srv_title }}>{{ srv_title }}</option>
+              {% endfor %}
+              <option value="other" {{ 'selected' if form.get('need_type') == 'other' }}>{{ t.f_need_other_opt }}</option>
+            </select>
+          </span>
+        </label>
+      </div>
+
+      <label>{{ t.f_need_other }} <small>({{ t.f_optional }})</small>
+        <span class="field">{{ icon('pen', 18) }}<input name="need_other" maxlength="200" value="{{ form.get('need_other','') }}"></span>
+      </label>
+
+      <label>{{ t.f_description }} *
+        <textarea name="description" rows="5" required minlength="10" maxlength="4000" placeholder="{{ t.f_description }}…">{{ form.get('description','') }}</textarea>
+      </label>
+
+      <div class="form-row">
+        <label>{{ t.f_family_size }}
+          <span class="field">{{ icon('family', 18) }}<input name="family_size" type="number" min="1" max="50" inputmode="numeric" value="{{ form.get('family_size','') }}"></span>
+        </label>
+        <label>{{ t.f_children_ages }} <small>({{ t.f_optional }})</small>
+          <span class="field">{{ icon('child', 18) }}<input name="children_ages" maxlength="200" value="{{ form.get('children_ages','') }}"></span>
+        </label>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" name="consent" required {{ 'checked' if form.get('consent') == 'on' }}>
+        <span>{{ t.f_consent }} *</span>
+      </label>
+
+      <p class="form-error" hidden>{{ icon('alert', 18) }} {{ t.f_required }}</p>
+      <button class="btn" type="submit">{{ icon('send', 18) }} {{ t.f_send }}</button>
+      <p class="form-hint">{{ icon('search', 16) }} {{ t.track_hint }}</p>
+    </form>
+  </div>
+</section>
+{% endblock %}

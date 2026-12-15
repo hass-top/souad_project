@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}{{ t.nav_about }} — {{ t.site_name }}{% endblock %}
+{% block content %}
+{% with ph_title=t.who_we_are, ph_sub=s.name, ph_icon='info' %}{% include "_page_hero.html" %}{% endwith %}
+
+<section class="section">
+  <div class="container two-col">
+    <div class="reveal">
+      <span class="eyebrow">{{ icon('info', 16) }} {{ t.eb_about }}</span>
+      <h2 class="h-title">{{ t.who_we_are }}</h2>
+      <p class="lead">{{ s.about }}</p>
+      <div class="timeline" id="history">
+        <span class="tl-dot">{{ icon('calendar', 20) }}</span>
+        <div>
+          <h3>{{ t.our_history }} · {{ s.founded }}</h3>
+          <p>{{ s.history }}</p>
+        </div>
+      </div>
+      <div class="about-contact">
+        <a class="info-item" href="tel:{{ site_contact.phone }}"><span class="card-icon">{{ icon('phone', 20) }}</span><span dir="ltr">{{ site_contact.phone_display }}</span></a>
+        <a class="info-item" href="{{ site_contact.maps }}" target="_blank" rel="noopener"><span class="card-icon">{{ icon('pin', 20) }}</span><span>{{ t.contact_map_link }}</span></a>
+        <a class="info-item" href="{{ site_contact.facebook }}" target="_blank" rel="noopener"><span class="card-icon">{{ icon('facebook', 20) }}</span><span>{{ t.contact_facebook }}</span></a>
+      </div>
+    </div>
+    <div class="mission-box reveal">
+      <figure class="mission-photo">
+        <img src="{{ url_for('static', filename='img/photos/about-association.jpg') }}" alt="{{ t.who_we_are }}" loading="lazy">
+        <span class="mission-photo-logo"><img src="{{ url_for('static', filename='img/logo-mark.png') }}" alt=""></span>
+      </figure>
+      <span class="eyebrow">{{ icon('target', 16) }} {{ t.our_mission }}</span>
+      <blockquote>{{ icon('quote', 28) }}<span>{{ s.mission }}</span></blockquote>
+      <div class="year-badge">{{ icon('award', 26) }}<div><b>{{ s.founded }}</b><span>{{ t.stat_founded }}</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">{{ icon('target', 16) }} {{ t.eb_goals }}</span>
+      <h2>{{ t.our_goals }}</h2>
+    </div>
+    <ol class="goals">
+      {% for gl in goals %}
+      <li class="reveal">
+        <span class="goal-num">0{{ loop.index }}</span>
+        <div class="card-icon">{{ icon(gl.icon, 24) }}</div>
+        <p>{{ L(gl, 'text') }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">{{ icon('users', 16) }} {{ t.office_title }}</span>
+      <h2>{{ t.office_title }}</h2>
+      <p>{{ t.office_sub }}</p>
+    </div>
+    <div class="office-grid office-grid-2">
+      {% for m in site_office %}
+      <article class="office-card reveal">
+        {% if m.photo %}
+        <div class="office-photo"><img src="{{ url_for('static', filename='img/photos/' ~ m.photo) }}" alt="{{ L(m, 'name') }}" loading="lazy"></div>
+        {% else %}
+        <div class="card-icon">{{ icon('user', 26) }}</div>
+        {% endif %}
+        <h3>{{ L(m, 'name') }}</h3>
+        <p>{{ L(m, 'role') }}</p>
+      </article>
+      {% endfor %}
+    </div>
+
+    <div class="team-block-head reveal">
+      <h3>{{ t.project_leads_title }}</h3>
+      <p>{{ t.project_leads_sub }}</p>
+    </div>
+    <div class="office-grid office-grid-4">
+      {% for m in site_project_leads %}
+      <article class="office-card reveal">
+        {% if m.photo %}
+        <div class="office-photo"><img src="{{ url_for('static', filename='img/photos/' ~ m.photo) }}" alt="{{ L(m, 'name') }}" loading="lazy"></div>
+        {% else %}
+        <div class="office-photo"><img src="{{ url_for('static', filename='img/photos/team-anonymous.jpg') }}" alt="{{ L(m, 'name') }}" loading="lazy"></div>
+        {% endif %}
+        <h3>{{ L(m, 'name') }}</h3>
+        <p>{{ L(m, 'role') }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">{{ icon('users', 16) }} {{ t.eb_groups }}</span>
+      <h2>{{ t.target_groups }}</h2>
+      <p>{{ t.target_groups_sub }}</p>
+    </div>
+    <div class="groups">
+      {% for gr in groups %}
+      <div class="group reveal"><span class="group-ico">{{ icon(gr.icon, 28) }}</span><span>{{ L(gr, 'name') }}</span></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% include "_cta.html" %}
+{% endblock %}

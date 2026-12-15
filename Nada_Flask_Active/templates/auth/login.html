@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_ui.html" import csrf with context %}
+{% block title %}{{ t.auth_login_title }} — {{ t.site_name }}{% endblock %}
+{% block content %}
+<section class="section auth-section">
+  <div class="container auth-wrap">
+    {% include "auth/_aside.html" %}
+    <form class="form auth-card" method="post" novalidate data-validate>
+      <span class="auth-badge">{{ icon('login', 24) }}</span>
+      <h2>{{ t.auth_login_title }}</h2>
+      <p class="muted">{{ t.auth_login_sub }}</p>
+      {{ csrf() }}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <label>{{ t.f_email }}<span class="field">{{ icon('mail', 18) }}<input name="email" type="email" required autocomplete="email" value="{{ email }}" dir="ltr" autofocus></span></label>
+      <label>{{ t.f_password }}<span class="field">{{ icon('shield', 18) }}<input name="password" type="password" required autocomplete="current-password" dir="ltr"><button type="button" class="pwd-toggle" aria-label="show">{{ icon('eye', 18) }}</button></span></label>
+      <p class="form-error" hidden>{{ icon('alert', 18) }} {{ t.f_required }}</p>
+      <button class="btn btn-block btn-lg" type="submit">{{ icon('login', 18) }} {{ t.auth_login_title }}</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

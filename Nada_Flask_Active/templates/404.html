@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section error-page">
+  <div class="container center">
+    <span class="error-ico">{{ icon('alert' if db_error else ('shield' if code == 403 else 'compass'), 56) }}</span>
+    <h1 class="big-404">{{ '503' if db_error else (code or '404') }}</h1>
+    <p class="lead">{{ t.db_error if db_error else (t.forbidden if code == 403 else t.not_found) }}</p>
+    <a class="btn" href="{{ url_for('home') }}">{{ icon('home', 18) }} {{ t.back_home }}</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ t.admin }} — {{ t.site_name }}{% endblock %}
+{% block content %}
+<section class="section admin-section">
+  <div class="container admin-layout">
+    <aside class="admin-nav">
+      {% set ep = request.endpoint %}
+      <div class="admin-nav-head">{{ icon('shield', 18) }} {{ t.admin }}</div>
+      {% for e, label, ic in [('admin.dashboard', t.adm_dashboard, 'dashboard'),
+                              ('admin.messages', t.adm_messages, 'inbox'),
+                              ('admin.requests_list', t.adm_requests, 'folder'),
+                              ('admin.volunteers', t.adm_volunteers, 'hand'),
+                              ('admin.users', t.adm_users, 'users'),
+                              ('admin.projects', t.adm_projects, 'layers')] %}
+        <a href="{{ url_for(e) }}" class="{{ 'active' if ep == e or (e == 'admin.requests_list' and ep == 'admin.request_detail') or (e == 'admin.projects' and ep == 'admin.project_form') or (e == 'admin.users' and ep == 'admin.user_new') }}">{{ icon(ic, 20) }}<span>{{ label }}</span></a>
+      {% endfor %}
+      <a href="{{ url_for('home') }}" class="admin-nav-site">{{ icon('globe', 20) }}<span>{{ t.nav_home }}</span></a>
+    </aside>
+    <div class="admin-main">
+      {% block admin %}{% endblock %}
+    </div>
+  </div>
+</section>
+{% endblock %}

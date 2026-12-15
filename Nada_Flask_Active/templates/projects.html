@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ t.nav_projects }} — {{ t.site_name }}{% endblock %}
+{% block content %}
+{% with ph_title=t.projects_title, ph_sub=t.projects_sub, ph_icon='layers' %}{% include "_page_hero.html" %}{% endwith %}
+
+<section class="section">
+  <div class="container project-list">
+    {% for p in projects %}
+    <article class="project-row reveal" style="--accent: {{ p.color }}">
+      {% set photo = project_photos.get(p.slug) %}
+      {% if photo %}
+      <div class="project-thumb">
+        <img src="{{ url_for('static', filename='img/photos/' ~ photo) }}" alt="{{ L(p, 'title') }}" loading="lazy">
+        {% if project_logos.get(p.slug) %}
+        <span class="project-thumb-logo"><img src="{{ url_for('static', filename='img/logos/' ~ project_logos[p.slug]) }}" alt="{{ L(p, 'title') }}" loading="lazy"></span>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="project-badge">
+        {% if project_logos.get(p.slug) %}
+        <img class="project-badge-logo" src="{{ url_for('static', filename='img/logos/' ~ project_logos[p.slug]) }}" alt="{{ L(p, 'title') }}" loading="lazy">
+        {% else %}{{ icon(p.icon, 56) }}{% endif %}
+        <span>0{{ loop.index }}</span></div>
+      {% endif %}
+      <div class="project-body">
+        <h2>{{ L(p, 'title') }}</h2>
+        <p>{{ L(p, 'description') }}</p>
+        <div class="row-actions">
+          <a class="btn btn-sm" href="{{ url_for('project_detail', slug=p.slug) }}">{{ t.read_more }} {{ icon('arrow', 16, 'flip') }}</a>
+          <a class="btn btn-sm btn-ghost" href="{{ url_for('join', project=p.slug) }}">{{ icon('heart', 16) }} {{ t.join_project }}</a>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% include "_cta.html" %}
+{% endblock %}

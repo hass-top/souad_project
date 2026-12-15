@@ -1,0 +1,15 @@
+<section class="cta">
+  <div class="container">
+    <div class="cta-inner reveal">
+      <span class="cta-ico">{{ icon('hand', 34) }}</span>
+      <div class="cta-text">
+        <h2>{{ t.cta_title }}</h2>
+        <p>{{ t.cta_text }}</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-light" href="{{ url_for('beneficiaire') }}">{{ icon('hand', 18) }} {{ t.footer_beneficiary }}</a>
+        <a class="btn btn-outline-light" href="{{ url_for('join') }}">{{ icon('heart', 18) }} {{ t.nav_join }}</a>
+      </div>
+    </div>
+  </div>
+</section>

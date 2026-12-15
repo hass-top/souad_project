@@ -1,0 +1,52 @@
+{% extends "admin/_layout.html" %}
+{% from "_ui.html" import badge, post_btn with context %}
+{% block admin %}
+<div class="admin-head">
+  <h1>{{ t.adm_volunteers }} ({{ volunteers|length }})</h1>
+  <div class="filters">
+    <a class="pill {{ 'active' if status not in statuses }}" href="{{ url_for('admin.volunteers') }}">{{ t.adm_all }}</a>
+    {% for s in statuses %}
+      <a class="pill {{ 'active' if status == s }}" href="{{ url_for('admin.volunteers', status=s) }}">{{ t['st_' ~ s] }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr>
+      <th>{{ t.adm_reference }} / {{ t.f_name }}</th><th>{{ t.f_phone }} / {{ t.f_email }}</th>
+      <th>{{ t.adm_request_type }}</th><th>{{ t.f_city }} / {{ t.nav_projects }}</th>
+      <th>{{ t.f_profession }} / {{ t.f_skills }}</th><th>{{ t.adm_status }}</th><th></th>
+    </tr></thead>
+    <tbody>
+    {% for v in volunteers %}
+      <tr>
+        <td><b>{{ v.full_name }}</b>
+          <div class="muted small" dir="ltr">{{ v.reference }}</div>
+          <div class="muted small" dir="ltr">{{ v.created_at.strftime('%Y-%m-%d') }}</div></td>
+        <td><span dir="ltr">{{ v.phone }}</span>
+          {% if v.email %}<br><a class="small" href="mailto:{{ v.email }}" dir="ltr">{{ v.email }}</a>{% endif %}</td>
+        <td><span class="type-pill type-{{ v.request_type or 'volunteer' }}">{{ t['type_' ~ (v.request_type or 'volunteer')] }}</span></td>
+        <td>{{ v.city or '—' }}<div class="muted small">{{ L(v, 'title') if v.title_ar else '—' }}</div></td>
+        <td class="msg">
+          {% if v.profession %}<b>{{ v.profession }}</b>{% endif %}
+          {% if v.skills %}<div class="small muted clamp">{{ v.skills }}</div>{% endif %}
+          {% if v.availability %}<div class="small">{{ v.availability }}</div>{% endif %}
+          {% if v.motivation %}<div class="small muted clamp">{{ v.motivation }}</div>{% endif %}
+          {% if not (v.profession or v.skills or v.availability or v.motivation) %}—{% endif %}
+        </td>
+        <td>{{ badge(v.status) }}</td>
+        <td class="actions">
+          {% if v.status != 'accepted' %}{{ post_btn(url_for('admin.volunteer_status', vid=v.id), t.adm_accept, 'btn btn-xs', fields={'status': 'accepted'}) }}{% endif %}
+          {% if v.status != 'rejected' %}{{ post_btn(url_for('admin.volunteer_status', vid=v.id), t.adm_reject, 'btn btn-xs btn-ghost', fields={'status': 'rejected'}) }}{% endif %}
+          {% if v.status != 'pending' %}{{ post_btn(url_for('admin.volunteer_status', vid=v.id), t.adm_reset, 'btn btn-xs btn-ghost', fields={'status': 'pending'}) }}{% endif %}
+          {{ post_btn(url_for('admin.volunteer_delete', vid=v.id), t.adm_delete, 'btn btn-xs btn-danger', confirm=True) }}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="center muted">{{ t.adm_none }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

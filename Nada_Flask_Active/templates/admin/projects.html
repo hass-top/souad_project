@@ -1,0 +1,32 @@
+{% extends "admin/_layout.html" %}
+{% from "_ui.html" import post_btn with context %}
+{% block admin %}
+<div class="admin-head">
+  <h1>{{ t.adm_projects }} ({{ projects|length }})</h1>
+  <a class="btn btn-sm" href="{{ url_for('admin.project_form') }}">+ {{ t.adm_new_project }}</a>
+</div>
+
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>#</th><th>{{ t.adm_title_ar }}</th><th>{{ t.adm_title_fr }}</th><th>{{ t.adm_status }}</th><th>{{ t.adm_volunteers }}</th><th></th></tr></thead>
+    <tbody>
+    {% for p in projects %}
+      <tr class="{{ 'muted-row' if not p.is_active }}">
+        <td>{{ p.position }}</td>
+        <td dir="rtl"><span class="swatch" style="background: {{ p.color }}"></span>{{ icon(p.icon, 18) }} {{ p.title_ar }}</td>
+        <td dir="ltr">{{ p.title_fr }}<div class="muted small">/{{ p.slug }}</div></td>
+        <td><span class="badge {{ 'badge-accepted' if p.is_active else 'badge-read' }}">{{ t.adm_visible if p.is_active else t.adm_hidden }}</span></td>
+        <td>{{ p.n_apps }}</td>
+        <td class="actions">
+          <a class="btn btn-xs btn-ghost" href="{{ url_for('admin.project_form', pid=p.id) }}">{{ t.adm_edit }}</a>
+          {{ post_btn(url_for('admin.project_toggle', pid=p.id), t.adm_hide if p.is_active else t.adm_show, 'btn btn-xs btn-ghost') }}
+          {{ post_btn(url_for('admin.project_delete', pid=p.id), t.adm_delete, 'btn btn-xs btn-danger', confirm=True) }}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="center muted">{{ t.adm_none }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ t.nav_activities }} — {{ t.site_name }}{% endblock %}
+{% block content %}
+{% with ph_title=t.nav_activities, ph_sub=t.activities_sub, ph_icon='sparkles' %}{% include "_page_hero.html" %}{% endwith %}
+
+<section class="section">
+  <div class="container">
+    <div class="tabs reveal" role="tablist">
+      <button class="tab active" data-tab="tab-activities" role="tab">{{ icon('sparkles', 17) }} {{ t.activities_title }} <span class="count">{{ activities|length }}</span></button>
+      <button class="tab" data-tab="tab-services" role="tab">{{ icon('hand', 17) }} {{ t.services_title }} <span class="count">{{ services|length }}</span></button>
+    </div>
+
+    <div class="tab-panel active" id="tab-activities">
+      <div class="cards cards-4">
+        {% for a in activities %}
+        <div class="card mini reveal">
+          <div class="card-icon">{{ icon(a.icon, 24) }}</div>
+          <p>{{ L(a, 'title') }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-services">
+      <p class="center muted">{{ t.services_sub }}</p>
+      <ul class="service-list">
+        {% for sv in services %}
+        <li><span class="card-icon">{{ icon(sv.icon, 22) }}</span><span>{{ L(sv, 'title') }}</span>{{ icon('check-circle', 20, 'ok') }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+{% include "_cta.html" %}
+{% endblock %}

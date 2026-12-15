@@ -1,0 +1,61 @@
+{% extends "admin/_layout.html" %}
+{% from "_ui.html" import badge, post_btn, csrf with context %}
+{% block admin %}
+<div class="admin-head">
+  <div>
+    <a class="more" href="{{ url_for('admin.requests_list') }}">{{ icon('chevron', 15, 'flip') }} {{ t.adm_back_requests }}</a>
+    <h1>{{ t.adm_request }} — <span dir="ltr">{{ r.reference }}</span></h1>
+  </div>
+  <div class="filters">
+    {% for s in statuses if s != r.status %}
+      {{ post_btn(url_for('admin.request_status', rid=r.id), t['st_' ~ s],
+                  'btn btn-xs' if s == 'accepted' else 'btn btn-xs btn-ghost', fields={'status': s}) }}
+    {% endfor %}
+    {{ post_btn(url_for('admin.request_delete', rid=r.id), t.adm_delete, 'btn btn-xs btn-danger', confirm=True) }}
+  </div>
+</div>
+
+<div class="detail-grid">
+  <div class="card">
+    <div class="item-head">
+      <h2 class="h-line">{{ t.adm_person }}</h2>
+      {{ badge(r.status) }}
+    </div>
+    <dl class="detail-list">
+      <div><dt>{{ t.f_name }}</dt><dd>{{ r.full_name }}</dd></div>
+      <div><dt>{{ t.f_phone }}</dt><dd dir="ltr">{{ r.phone }}</dd></div>
+      <div><dt>{{ t.f_email }}</dt><dd>{% if r.email %}<a href="mailto:{{ r.email }}" dir="ltr">{{ r.email }}</a>{% else %}—{% endif %}</dd></div>
+      <div><dt>{{ t.f_city }}</dt><dd>{{ r.city or '—' }}</dd></div>
+      <div><dt>{{ t.f_address }}</dt><dd>{{ r.address or '—' }}</dd></div>
+      <div><dt>{{ t.track_date }}</dt><dd dir="ltr">{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</dd></div>
+      <div><dt>{{ t.f_lang }}</dt><dd>{{ r.lang|upper }}</dd></div>
+    </dl>
+  </div>
+
+  <div class="card">
+    <h2 class="h-line">{{ t.adm_request_info }}</h2>
+    <dl class="detail-list">
+      <div><dt>{{ t.adm_group }}</dt><dd>{{ L(r, 'group') if r.group_ar else t.adm_no_group }}</dd></div>
+      <div><dt>{{ t.adm_need }}</dt><dd>{{ r.need_type }}</dd></div>
+      <div><dt>{{ t.f_family_size }}</dt><dd>{{ r.family_size or '—' }}</dd></div>
+      <div><dt>{{ t.f_children_ages }}</dt><dd>{{ r.children_ages or '—' }}</dd></div>
+      <div><dt>{{ t.f_consent }}</dt><dd>{{ icon('check-circle', 16) if r.consent else '—' }}</dd></div>
+    </dl>
+    <div class="detail-block">
+      <h3>{{ t.f_description }}</h3>
+      <p class="detail-text">{{ r.description }}</p>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="h-line">{{ t.adm_notes }}</h2>
+  <form class="form" method="post" action="{{ url_for('admin.request_notes', rid=r.id) }}">
+    {{ csrf() }}
+    <label>{{ t.adm_notes }}
+      <textarea name="admin_notes" rows="4" maxlength="4000" placeholder="{{ t.adm_notes_ph }}">{{ r.admin_notes or '' }}</textarea>
+    </label>
+    <button class="btn btn-sm" type="submit">{{ icon('check', 16) }} {{ t.adm_save_notes }}</button>
+  </form>
+</div>
+{% endblock %}

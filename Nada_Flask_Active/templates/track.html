@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_ui.html" import badge with context %}
+{% block title %}{{ t.track_title }} — {{ t.site_name }}{% endblock %}
+{% block content %}
+{% with ph_title=t.track_title, ph_sub=t.track_sub, ph_icon='search' %}{% include "_page_hero.html" %}{% endwith %}
+
+<section class="section">
+  <div class="container narrow">
+    <form class="form card reveal" method="post" novalidate data-validate>
+      <h2>{{ icon('search', 22) }} {{ t.track_title }}</h2>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>{{ t.track_ref }} *
+        <span class="field">{{ icon('search', 18) }}<input name="ref" required maxlength="30" value="{{ ref }}" placeholder="{{ t.track_ref_ph }}" dir="ltr" autocomplete="off"></span>
+      </label>
+      <p class="form-error" hidden>{{ icon('alert', 18) }} {{ t.f_required }}</p>
+      <button class="btn" type="submit">{{ icon('search', 18) }} {{ t.track_btn }}</button>
+      <p class="form-hint">{{ icon('info', 16) }} {{ t.track_hint }}</p>
+    </form>
+
+    {% if result %}
+      <article class="card track-result reveal">
+        <div class="item-head">
+          <div>
+            <span class="eyebrow">{{ icon('check-circle', 16) }} {{ t['track_kind_' ~ result.kind] }}</span>
+            <h2 class="track-name">{{ result.full_name }}</h2>
+          </div>
+          {{ badge(result.status) }}
+        </div>
+        <div class="track-code" dir="ltr">{{ result.reference }}</div>
+        <dl class="track-grid">
+          <div><dt>{{ t.track_date }}</dt><dd dir="ltr">{{ result.created_at.strftime('%Y-%m-%d %H:%M') }}</dd></div>
+          {% if result.updated_at %}<div><dt>{{ t.track_updated }}</dt><dd dir="ltr">{{ result.updated_at.strftime('%Y-%m-%d %H:%M') }}</dd></div>{% endif %}
+        </dl>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('track') }}">{{ icon('search', 16) }} {{ t.track_new_search }}</a>
+      </article>
+    {% elif searched %}
+      <div class="card center muted track-empty reveal">{{ icon('alert', 22) }} {{ t.track_not_found }}</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

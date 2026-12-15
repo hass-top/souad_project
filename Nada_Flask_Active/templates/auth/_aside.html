@@ -1,0 +1,12 @@
+<aside class="auth-aside">
+  <div class="auth-aside-deco" aria-hidden="true"><span></span><span></span></div>
+  <img class="auth-logo" src="{{ url_for('static', filename='img/logo-mark.png') }}" alt="">
+  <h3>{{ t.site_full }}</h3>
+  <p>« {{ t.slogan }} »</p>
+  <ul>
+    <li>{{ icon('check-circle', 20) }} {{ t.auth_benefit_1 }}</li>
+    <li>{{ icon('check-circle', 20) }} {{ t.auth_benefit_2 }}</li>
+    <li>{{ icon('check-circle', 20) }} {{ t.auth_benefit_3 }}</li>
+  </ul>
+  <span class="auth-secure">{{ icon('shield', 16) }} {{ t.auth_secure }}</span>
+</aside>

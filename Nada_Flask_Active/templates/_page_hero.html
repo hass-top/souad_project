@@ -1,0 +1,14 @@
+{# En-tête des pages intérieures. Variables : ph_title, ph_sub, ph_icon, ph_parent (endpoint, label) optionnel #}
+<section class="page-hero"{% if ph_accent %} style="--accent: {{ ph_accent }}"{% endif %}>
+  <div class="page-hero-deco" aria-hidden="true"><span></span><span></span></div>
+  <div class="container">
+    <nav class="crumbs" aria-label="breadcrumb">
+      <a href="{{ url_for('home') }}">{{ icon('home', 15) }} {{ t.nav_home }}</a>
+      {% if ph_parent %}{{ icon('chevron', 14, 'flip') }}<a href="{{ url_for(ph_parent[0]) }}">{{ ph_parent[1] }}</a>{% endif %}
+      {{ icon('chevron', 14, 'flip') }}<span>{{ ph_title }}</span>
+    </nav>
+    {% if ph_icon %}<span class="page-hero-ico">{{ icon(ph_icon, 30) }}</span>{% endif %}
+    <h1>{{ ph_title }}</h1>
+    {% if ph_sub %}<p>{{ ph_sub }}</p>{% endif %}
+  </div>
+</section>

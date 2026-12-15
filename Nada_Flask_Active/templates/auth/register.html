@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_ui.html" import csrf with context %}
+{% block title %}{{ t.auth_register_title }} — {{ t.site_name }}{% endblock %}
+{% block content %}
+<section class="section auth-section">
+  <div class="container auth-wrap">
+    {% include "auth/_aside.html" %}
+    <form class="form auth-card" method="post" novalidate data-validate>
+      <span class="auth-badge">{{ icon('user-plus', 24) }}</span>
+      <h2>{{ t.auth_register_title }}</h2>
+      <p class="muted">{{ t.auth_register_sub }}</p>
+      {{ csrf() }}
+      <div class="form-row">
+        <label>{{ t.f_name }} *<span class="field">{{ icon('user', 18) }}<input name="full_name" required maxlength="150" autocomplete="name" value="{{ form.get('full_name','') }}"></span></label>
+        <label>{{ t.f_email }} *<span class="field">{{ icon('mail', 18) }}<input name="email" type="email" required maxlength="150" autocomplete="email" value="{{ form.get('email','') }}" dir="ltr"></span></label>
+      </div>
+      <label>{{ t.f_phone }}<span class="field">{{ icon('phone', 18) }}<input name="phone" type="tel" maxlength="40" autocomplete="tel" value="{{ form.get('phone','') }}" dir="ltr"></span></label>
+      <div class="form-row">
+        <label>{{ t.f_password }} * <small class="muted">({{ t.auth_pwd_hint }})</small>
+          <span class="field">{{ icon('shield', 18) }}<input name="password" type="password" required minlength="8" autocomplete="new-password" dir="ltr"><button type="button" class="pwd-toggle" aria-label="show">{{ icon('eye', 18) }}</button></span></label>
+        <label>{{ t.f_password2 }} *<span class="field">{{ icon('shield', 18) }}<input name="password2" type="password" required minlength="8" autocomplete="new-password" dir="ltr"></span></label>
+      </div>
+      <p class="form-error" hidden>{{ icon('alert', 18) }} {{ t.f_required }}</p>
+      <button class="btn btn-block btn-lg" type="submit">{{ icon('user-plus', 18) }} {{ t.nav_register }}</button>
+      <p class="auth-switch">{{ t.auth_have_account }} <a href="{{ url_for('auth.login') }}">{{ t.nav_login }}</a></p>
+    </form>
+  </div>
+</section>
+{% endblock %}

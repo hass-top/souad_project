@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ L(p, 'title') }} — {{ t.site_name }}{% endblock %}
+{% block content %}
+{% with ph_title=L(p, 'title'), ph_icon=p.icon, ph_accent=p.color, ph_parent=('projects', t.nav_projects) %}{% include "_page_hero.html" %}{% endwith %}
+
+<section class="section">
+  <div class="container two-col">
+    <div class="reveal">
+      <span class="eyebrow" style="--accent: {{ p.color }}">{{ icon(p.icon, 16) }} {{ t.nav_projects }}</span>
+      <h2 class="h-title">{{ L(p, 'title') }}</h2>
+      <p class="lead">{{ L(p, 'description') }}</p>
+      <div class="hero-actions">
+        <a class="btn" href="{{ url_for('join', project=p.slug) }}">{{ icon('heart', 18) }} {{ t.join_project }}</a>
+        <a class="btn btn-ghost" href="{{ url_for('contact') }}">{{ icon('mail', 18) }} {{ t.nav_contact }}</a>
+      </div>
+
+      {% set team = project_team.get(p.slug, []) %}
+      {% if team %}
+      <div class="project-leads">
+        <h3 class="project-team-title">{{ icon('users', 18) }} {{ t.project_team }}</h3>
+        <div class="project-lead-grid">
+          {% for m in team %}
+          <article class="project-lead">
+            {% if m.photo %}
+            <div class="project-lead-photo"><img src="{{ url_for('static', filename='img/photos/' ~ m.photo) }}" alt="{{ L(m, 'name') }}" loading="lazy"></div>
+            {% else %}
+            <div class="project-lead-photo"><img src="{{ url_for('static', filename='img/photos/team-anonymous.jpg') }}" alt="{{ L(m, 'name') }}" loading="lazy"></div>
+            {% endif %}
+            <div class="project-lead-info"><span>{{ L(m, 'role') }}</span><strong>{{ L(m, 'name') }}</strong></div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    {% set photo = project_photos.get(p.slug) %}
+    {% if photo %}
+    <div class="project-photo reveal" style="--accent: {{ p.color }}">
+      <img src="{{ url_for('static', filename='img/photos/' ~ photo) }}" alt="{{ L(p, 'title') }}" loading="lazy">
+      <span class="project-photo-badge">
+        {% if project_logos.get(p.slug) %}
+        <img src="{{ url_for('static', filename='img/logos/' ~ project_logos[p.slug]) }}" alt="{{ L(p, 'title') }}" loading="lazy">
+        {% else %}{{ icon(p.icon, 28) }}{% endif %}
+      </span>
+    </div>
+    {% else %}
+    <div class="project-visual reveal" style="--accent: {{ p.color }}">
+      <span class="ring r1"></span><span class="ring r2"></span>
+      {{ icon(p.icon, 120) }}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% if others %}
+<section class="section section-soft">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow">{{ icon('layers', 16) }} {{ t.eb_projects }}</span><h2>{{ t.all_projects }}</h2></div>
+    <div class="cards cards-3">
+      {% for o in others %}
+      <a class="card project-card reveal" href="{{ url_for('project_detail', slug=o.slug) }}" style="--accent: {{ o.color }}">
+        {% set other_photo = project_photos.get(o.slug) %}
+        {% if other_photo %}
+        <span class="card-photo"><img src="{{ url_for('static', filename='img/photos/' ~ other_photo) }}" alt="{{ L(o, 'title') }}" loading="lazy"></span>
+        {% endif %}
+        <div class="card-top"><div class="card-icon {{ 'has-logo' if project_logos.get(o.slug) }}">
+          {% if project_logos.get(o.slug) %}
+          <img src="{{ url_for('static', filename='img/logos/' ~ project_logos[o.slug]) }}" alt="{{ L(o, 'title') }}" loading="lazy">
+          {% else %}{{ icon(o.icon, 28) }}{% endif %}
+        </div></div>
+        <h3>{{ L(o, 'title') }}</h3>
+        <p>{{ L(o, 'description')|truncate(100) }}</p>
+        <span class="more">{{ t.read_more }} {{ icon('arrow', 16, 'flip') }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% include "_cta.html" %}
+{% endblock %}
