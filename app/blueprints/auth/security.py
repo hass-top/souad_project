@@ -22,7 +22,15 @@ def check_csrf():
     if request.method == "POST":
         sent = request.form.get("csrf_token", "")
         if not hmac.compare_digest(sent, session.get("_csrf", "")):
-            abort(400)
+            from flask import flash, redirect, request, url_for
+            try:
+                flash("Session expirée ou formulaire invalide. Veuillez réessayer.", "error")
+            except Exception:
+                pass
+            ref = request.referrer
+            if ref:
+                return redirect(ref)
+            return redirect(url_for("home"))
 
 
 # ------------------------------------------------------- force brute

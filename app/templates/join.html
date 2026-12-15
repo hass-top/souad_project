@@ -6,68 +6,79 @@
 <section class="section">
   <div class="container narrow">
     <form class="form card reveal" method="post" novalidate data-validate>
-      <h2>{{ icon('hand', 22) }} {{ t.join_title }}</h2>
+      <h2 class="form-title">{{ icon('hand', 22) }} {{ t.join_title }}</h2>
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-      <div class="choice-row" role="radiogroup" aria-label="{{ t.join_type }}">
-        <label class="choice">
-          <input type="radio" name="request_type" value="volunteer" {{ 'checked' if form.get('request_type', 'volunteer') != 'member' }}>
-          <span class="choice-body"><b>{{ t.join_type_vol }}</b><small>{{ t.join_type_vol_sub }}</small></span>
-        </label>
-        <label class="choice">
-          <input type="radio" name="request_type" value="member" {{ 'checked' if form.get('request_type') == 'member' }}>
-          <span class="choice-body"><b>{{ t.join_type_member }}</b><small>{{ t.join_type_member_sub }}</small></span>
-        </label>
-      </div>
+      <fieldset class="form-section">
+        <legend class="form-section-title">{{ t.join_type }}</legend>
+        <div class="choice-row" role="radiogroup" aria-label="{{ t.join_type }}">
+          <label class="choice">
+            <input type="radio" name="request_type" value="volunteer" {{ 'checked' if form.get('request_type', 'volunteer') != 'member' }}>
+            <span class="choice-body"><b>{{ t.join_type_vol }}</b><small>{{ t.join_type_vol_sub }}</small></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="request_type" value="member" {{ 'checked' if form.get('request_type') == 'member' }}>
+            <span class="choice-body"><b>{{ t.join_type_member }}</b><small>{{ t.join_type_member_sub }}</small></span>
+          </label>
+        </div>
+      </fieldset>
 
-      <div class="form-row">
-        <label>{{ t.f_name }} *
-          <span class="field">{{ icon('user', 18) }}<input name="full_name" required minlength="3" maxlength="150" value="{{ form.get('full_name','') }}"></span>
-        </label>
-        <label>{{ t.f_phone }} *
-          <span class="field">{{ icon('phone', 18) }}<input name="phone" type="tel" required minlength="6" maxlength="40" value="{{ form.get('phone','') }}" dir="ltr"></span>
-        </label>
-      </div>
+      <fieldset class="form-section">
+        <legend class="form-section-title">{{ t.f_name }}</legend>
+        <div class="form-row">
+          <label>{{ t.f_name }} *
+            <span class="field">{{ icon('user', 18) }}<input name="full_name" required minlength="3" maxlength="150" value="{{ form.get('full_name','') }}"></span>
+          </label>
+          <label>{{ t.f_phone }} *
+            <span class="field">{{ icon('phone', 18) }}<input name="phone" type="tel" required minlength="6" maxlength="40" value="{{ form.get('phone','') }}" dir="ltr"></span>
+          </label>
+        </div>
+        <div class="form-row">
+          <label>{{ t.f_email }} <small class="muted">({{ t.f_optional }})</small>
+            <span class="field">{{ icon('mail', 18) }}<input name="email" type="email" maxlength="150" value="{{ form.get('email','') }}" dir="ltr"></span>
+          </label>
+          <label>{{ t.f_city }}
+            <span class="field">{{ icon('pin', 18) }}<input name="city" maxlength="100" value="{{ form.get('city','') }}"></span>
+          </label>
+        </div>
+      </fieldset>
 
-      <div class="form-row">
-        <label>{{ t.f_email }} <small>({{ t.f_optional }})</small>
-          <span class="field">{{ icon('mail', 18) }}<input name="email" type="email" maxlength="150" value="{{ form.get('email','') }}" dir="ltr"></span>
+      <fieldset class="form-section">
+        <legend class="form-section-title">{{ t.f_profession }} / {{ t.f_availability }}</legend>
+        <div class="form-row">
+          <label>{{ t.f_profession }}
+            <span class="field">{{ icon('award', 18) }}<input name="profession" maxlength="120" value="{{ form.get('profession','') }}"></span>
+          </label>
+          <label>{{ t.f_availability }}
+            <span class="field">{{ icon('clock', 18) }}<input name="availability" maxlength="150" value="{{ form.get('availability','') }}"></span>
+          </label>
+        </div>
+        <label>{{ t.f_project }}
+          <span class="field">{{ icon('layers', 18) }}
+            <select name="project_id">
+              <option value="">{{ t.f_project_any }}</option>
+              {% for p in projects %}
+              <option value="{{ p.id }}" {{ 'selected' if form.get('project_slug') == p.slug or form.get('project_id')|string == p.id|string }}>{{ L(p, 'title') }}</option>
+              {% endfor %}
+            </select>
+          </span>
         </label>
-        <label>{{ t.f_city }}
-          <span class="field">{{ icon('pin', 18) }}<input name="city" maxlength="100" value="{{ form.get('city','') }}"></span>
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend class="form-section-title">{{ t.f_skills }} / {{ t.f_motivation }}</legend>
+        <label>{{ t.f_skills }}
+          <textarea name="skills" rows="3" maxlength="2000">{{ form.get('skills','') }}</textarea>
         </label>
-      </div>
-
-      <div class="form-row">
-        <label>{{ t.f_profession }}
-          <span class="field">{{ icon('award', 18) }}<input name="profession" maxlength="120" value="{{ form.get('profession','') }}"></span>
+        <label>{{ t.f_motivation }}
+          <textarea name="motivation" rows="5" maxlength="4000">{{ form.get('motivation','') }}</textarea>
         </label>
-        <label>{{ t.f_availability }}
-          <span class="field">{{ icon('clock', 18) }}<input name="availability" maxlength="150" value="{{ form.get('availability','') }}"></span>
-        </label>
-      </div>
-
-      <label>{{ t.f_project }}
-        <span class="field">{{ icon('layers', 18) }}
-          <select name="project_id">
-            <option value="">{{ t.f_project_any }}</option>
-            {% for p in projects %}
-            <option value="{{ p.id }}" {{ 'selected' if form.get('project_slug') == p.slug or form.get('project_id')|string == p.id|string }}>{{ L(p, 'title') }}</option>
-            {% endfor %}
-          </select>
-        </span>
-      </label>
-
-      <label>{{ t.f_skills }}
-        <textarea name="skills" rows="3" maxlength="2000">{{ form.get('skills','') }}</textarea>
-      </label>
-
-      <label>{{ t.f_motivation }}
-        <textarea name="motivation" rows="5" maxlength="4000">{{ form.get('motivation','') }}</textarea>
-      </label>
+      </fieldset>
 
       <p class="form-error" hidden>{{ icon('alert', 18) }} {{ t.f_required }}</p>
-      <button class="btn" type="submit">{{ icon('send', 18) }} {{ t.f_send }}</button>
+      <div class="form-actions">
+        <button class="btn" type="submit">{{ icon('send', 18) }} {{ t.f_send }}</button>
+      </div>
       <p class="form-hint">{{ icon('search', 16) }} {{ t.track_hint }}</p>
     </form>
   </div>

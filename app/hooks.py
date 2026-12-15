@@ -27,7 +27,9 @@ def add_lang(endpoint, values):
 def before():
     if request.endpoint == "static":
         return
-    check_csrf()
+    result = check_csrf()
+    if result is not None:
+        return result
     load_user()
 
 
