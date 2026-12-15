@@ -19,17 +19,27 @@ def csrf_token():
 
 
 def check_csrf():
-    if request.method == "POST":
-        sent = request.form.get("csrf_token", "")
-        if not hmac.compare_digest(sent, session.get("_csrf", "")):
-            try:
-                flash("Session expirée ou formulaire invalide. Veuillez réessayer.", "error")
-            except Exception:
-                pass
+    try:
+        if request.method != "POST":
+            return None
+    except Exception:
+        return None
+    sent = request.form.get("csrf_token", "") if hasattr(request, "form") else ""
+    stored = session.get("_csrf", "")
+    if not stored or not sent or not hmac.compare_digest(sent, stored):
+        try:
+            flash("Session expirée ou formulaire invalide. Veuillez réessayer.", "error")
+        except Exception:
+            pass
+        ref = None
+        try:
             ref = request.referrer
-            if ref:
-                return redirect(ref)
-            return redirect(url_for("root"))
+        except Exception:
+            ref = None
+        if ref:
+            return redirect(ref)
+        return redirect(url_for("root"))
+    return None
 
 
 # ------------------------------------------------------- force brute

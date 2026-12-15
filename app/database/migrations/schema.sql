@@ -1,28 +1,17 @@
 -- ============================================================
 --  Base de données NADA - جمعية ندى لتنمية الأسرة المغربية
---  PostgreSQL
+--  PostgreSQL — script idempotent (aucune perte de données)
 -- ============================================================
 
-DROP TABLE IF EXISTS beneficiary_requests CASCADE;
-DROP TABLE IF EXISTS users CASCADE;
-DROP TABLE IF EXISTS volunteers CASCADE;
-DROP TABLE IF EXISTS contact_messages CASCADE;
-DROP TABLE IF EXISTS services CASCADE;
-DROP TABLE IF EXISTS activities CASCADE;
-DROP TABLE IF EXISTS projects CASCADE;
-DROP TABLE IF EXISTS target_groups CASCADE;
-DROP TABLE IF EXISTS goals CASCADE;
-DROP TABLE IF EXISTS settings CASCADE;
-
 -- Informations générales de l'association (clé / valeur bilingue)
-CREATE TABLE settings (
+CREATE TABLE IF NOT EXISTS settings (
     key        VARCHAR(60) PRIMARY KEY,
     value_ar   TEXT NOT NULL,
     value_fr   TEXT NOT NULL
 );
 
 -- Objectifs de l'association
-CREATE TABLE goals (
+CREATE TABLE IF NOT EXISTS goals (
     id         SERIAL PRIMARY KEY,
     text_ar    TEXT NOT NULL,
     text_fr    TEXT NOT NULL,
@@ -31,7 +20,7 @@ CREATE TABLE goals (
 );
 
 -- Groupes cibles
-CREATE TABLE target_groups (
+CREATE TABLE IF NOT EXISTS target_groups (
     id         SERIAL PRIMARY KEY,
     name_ar    VARCHAR(150) NOT NULL,
     name_fr    VARCHAR(150) NOT NULL,
@@ -40,7 +29,7 @@ CREATE TABLE target_groups (
 );
 
 -- Projets
-CREATE TABLE projects (
+CREATE TABLE IF NOT EXISTS projects (
     id              SERIAL PRIMARY KEY,
     slug            VARCHAR(80) UNIQUE NOT NULL,
     title_ar        VARCHAR(200) NOT NULL,
@@ -55,7 +44,7 @@ CREATE TABLE projects (
 );
 
 -- Activités
-CREATE TABLE activities (
+CREATE TABLE IF NOT EXISTS activities (
     id         SERIAL PRIMARY KEY,
     title_ar   TEXT NOT NULL,
     title_fr   TEXT NOT NULL,
@@ -64,7 +53,7 @@ CREATE TABLE activities (
 );
 
 -- Services
-CREATE TABLE services (
+CREATE TABLE IF NOT EXISTS services (
     id         SERIAL PRIMARY KEY,
     title_ar   TEXT NOT NULL,
     title_fr   TEXT NOT NULL,
@@ -73,7 +62,7 @@ CREATE TABLE services (
 );
 
 -- Messages du formulaire de contact
-CREATE TABLE contact_messages (
+CREATE TABLE IF NOT EXISTS contact_messages (
     id         SERIAL PRIMARY KEY,
     full_name  VARCHAR(150) NOT NULL,
     email      VARCHAR(150) NOT NULL,
@@ -86,7 +75,7 @@ CREATE TABLE contact_messages (
 );
 
 -- Demandes de bénévolat / adhésion
-CREATE TABLE volunteers (
+CREATE TABLE IF NOT EXISTS volunteers (
     id         SERIAL PRIMARY KEY,
     full_name  VARCHAR(150) NOT NULL,
     email      VARCHAR(150) NOT NULL,
@@ -98,5 +87,5 @@ CREATE TABLE volunteers (
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE INDEX idx_messages_created ON contact_messages(created_at DESC);
-CREATE INDEX idx_volunteers_created ON volunteers(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_messages_created ON contact_messages(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_volunteers_created ON volunteers(created_at DESC);

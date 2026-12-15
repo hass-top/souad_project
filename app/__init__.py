@@ -30,13 +30,6 @@ def create_app(config_object=None):
         NOTIFY_EMAIL=os.getenv("NOTIFY_EMAIL"),
     )
 
-    # Base de données : PostgreSQL requis via DATABASE_URL
-    database_url = os.getenv("DATABASE_URL")
-    if not database_url:
-        raise RuntimeError("DATABASE_URL doit être défini (PostgreSQL).")
-    if database_url.strip().lower().startswith("sqlite"):
-        raise RuntimeError("SQLite n'est plus supporté. Utilisez PostgreSQL (DATABASE_URL).")
-    app.config["SQLALCHEMY_DATABASE_URI"] = database_url
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
     # Surcharge optionnelle (tests, autre environnement)
@@ -45,7 +38,15 @@ def create_app(config_object=None):
     elif config_object:
         app.config.from_object(config_object)  # str "app.config.settings" ou objet
 
-    if os.getenv("TRUST_PROXY", "0") == "1":
+    # Base de données : PostgreSQL requis (config explicite ou DATABASE_URL)
+    database_url = app.config.get("SQLALCHEMY_DATABASE_URI") or os.getenv("DATABASE_URL")
+    if not database_url:
+        raise RuntimeError("DATABASE_URL doit être défini (PostgreSQL).")
+    if str(database_url).strip().lower().startswith("sqlite"):
+        raise RuntimeError("SQLite n'est plus supporté. Utilisez PostgreSQL (DATABASE_URL).")
+    app.config["SQLALCHEMY_DATABASE_URI"] = database_url
+
+    if os.getenv("TRUST_PROXY", "0") == "1" or app.config.get("TRUST_PROXY"):
         from werkzeug.middleware.proxy_fix import ProxyFix
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_port=1)
 
@@ -76,79 +77,70 @@ def register_extensions(app):
     app.teardown_appcontext(close_db)
 
 
-def _load_schema(app):
-    """Charge les schémas SQL bruts (tables non gérées par SQLAlchemy)."""
-    import os
-
-    base_dir = os.path.dirname(os.path.abspath(__file__))
-    migrations_dir = os.path.join(base_dir, "database", "migrations")
-
-    # Order matters: base schema, then auth/forms alterations
-    sql_files = [
-        os.path.join(migrations_dir, "schema.sql"),
-        os.path.join(migrations_dir, "auth.sql"),
-        os.path.join(migrations_dir, "forms.sql"),
-    ]
-
-    for sql_path in sql_files:
-        if not os.path.exists(sql_path):
+def _split_sql(sql):
+    """Découpe un script SQL en instructions, en respectant les blocs $$ ... $$."""
+    statements = []
+    buf = []
+    in_dollar = False
+    i = 0
+    while i < len(sql):
+        if sql.startswith("$$", i):
+            in_dollar = not in_dollar
+            buf.append("$$")
+            i += 2
             continue
-        with open(sql_path, "r", encoding="utf-8") as f:
-            sql = f.read()
-        # Remove full-line comments before splitting
-        cleaned_lines = []
-        for line in sql.splitlines():
-            stripped = line.strip()
-            if stripped.startswith("--"):
-                continue
-            cleaned_lines.append(line)
-        cleaned_sql = "\n".join(cleaned_lines)
-        # Split on semicolons and execute each statement
-        for statement in cleaned_sql.split(";"):
-            statement = statement.strip()
-            if statement:
-                try:
-                    db.session.execute(text(statement))
-                except Exception:
-                    db.session.rollback()
-                    # Ignore errors for idempotent migrations on Postgres/SQLite differences
-                    continue
+        ch = sql[i]
+        if ch == ";" and not in_dollar:
+            statements.append("".join(buf).strip())
+            buf = []
+        else:
+            buf.append(ch)
+        i += 1
+    tail = "".join(buf).strip()
+    if tail:
+        statements.append(tail)
+    return [s for s in statements if s]
+
+
+def _run_sql_file(app, sql_path):
+    """Exécute un fichier SQL instruction par instruction (idempotent)."""
+    if not os.path.exists(sql_path):
+        return
+    with open(sql_path, "r", encoding="utf-8") as f:
+        sql = f.read()
+    for statement in _split_sql(sql):
         try:
+            db.session.execute(text(statement))
             db.session.commit()
-        except Exception:
+        except Exception as exc:
             db.session.rollback()
+            app.logger.debug("Instruction ignorée (%s): %s",
+                             os.path.basename(sql_path), exc)
+
+
+def _load_schema(app):
+    """Crée les tables SQL brutes (non gérées par SQLAlchemy).
+
+    Tous les scripts sont idempotents : ils peuvent être rejoués à chaque
+    démarrage sans supprimer ni écraser les données existantes.
+    """
+    migrations_dir = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "database", "migrations"
+    )
+
+    for name in ("schema.sql", "auth.sql", "forms.sql"):
+        _run_sql_file(app, os.path.join(migrations_dir, name))
 
     # Seed initial data if settings table is empty (best-effort)
     seed_path = os.path.join(migrations_dir, "seed.sql")
     if os.path.exists(seed_path):
         try:
-            row = db.session.execute(text("SELECT COUNT(*) AS c FROM settings"))
-            count = row.scalar() or 0
+            count = db.session.execute(text("SELECT COUNT(*) FROM settings")).scalar() or 0
         except Exception:
             db.session.rollback()
             count = 0
         if count == 0:
-            with open(seed_path, "r", encoding="utf-8") as f:
-                sql = f.read()
-            cleaned_lines = []
-            for line in sql.splitlines():
-                stripped = line.strip()
-                if stripped.startswith("--"):
-                    continue
-                cleaned_lines.append(line)
-            cleaned_sql = "\n".join(cleaned_lines)
-            for statement in cleaned_sql.split(";"):
-                statement = statement.strip()
-                if statement:
-                    try:
-                        db.session.execute(text(statement))
-                    except Exception:
-                        db.session.rollback()
-                        continue
-            try:
-                db.session.commit()
-            except Exception:
-                db.session.rollback()
+            _run_sql_file(app, seed_path)
 
 
 def register_blueprints(app):
