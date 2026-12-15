@@ -66,6 +66,7 @@ def notify_email(subject, fields):
 
     threading.Thread(target=send, daemon=True).start()
 
+
 # Photos d'illustration des projets (fichiers dans static/img/photos/).
 # À remplacer par les photos réelles de l'association.
 PROJECT_PHOTOS = {
@@ -75,6 +76,7 @@ PROJECT_PHOTOS = {
     "chabab-alkhair": "volunteers.jpg",
 }
 
+
 # Logos officiels des projets (extraits du PDF fourni par l'association).
 PROJECT_LOGOS = {
     "yatim": "yatim.png",
@@ -83,6 +85,7 @@ PROJECT_LOGOS = {
     "chabab-alkhair": "chabab-alkhair.png",
 }
 
+
 # Coordonnées officielles de l'association.
 SITE_CONTACT = dict(
     phone="+212698885336",
@@ -90,6 +93,7 @@ SITE_CONTACT = dict(
     facebook="https://www.facebook.com/share/1GqCXe6vyD/",
     maps="https://maps.app.goo.gl/GDrqhMz4dJHpqH2MA",
 )
+
 
 # Bureau / responsables (affiché sur le site).
 SITE_OFFICE = [
@@ -100,6 +104,7 @@ SITE_OFFICE = [
      "name_ar": "السيدة سناء كرم", "name_fr": "Mme Sanaa Karam",
      "photo": "team-sanaa.jpg"},
 ]
+
 
 # Responsables des projets (regroupés à part du bureau).
 SITE_PROJECT_LEADS = [
@@ -116,6 +121,7 @@ SITE_PROJECT_LEADS = [
      "name_ar": "السيدة سلمى القاسمي", "name_fr": "Mme Salma El Kasimi",
      "initials_ar": "س.ق", "initials_fr": "S. K", "photo": "team-salma.jpg"},
 ]
+
 
 # Responsables par projet.
 PROJECT_TEAM = {
@@ -138,6 +144,7 @@ PROJECT_TEAM = {
          "initials_ar": "س.ق", "initials_fr": "S. K", "photo": "team-salma.jpg"},
     ],
 }
+
 
 # Vidéos du terrain (page d'accueil).
 SITE_VIDEOS = [
