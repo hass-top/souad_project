@@ -46,7 +46,7 @@ class TestingConfig(Config):
     DEBUG = True
     SQLALCHEMY_DATABASE_URI = os.getenv(
         "TEST_DATABASE_URL",
-        "sqlite:///test.db"
+        os.getenv("DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/nada_test")
     )
     WTF_CSRF_ENABLED = False
     MAIL_SUPPRESS = True  # Don't send emails during testing
@@ -55,8 +55,7 @@ class TestingConfig(Config):
 class ProductionConfig(Config):
     """Production configuration."""
     DEBUG = False
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        "DATABASE_URL",
-        "postgresql://user:password@host:port/dbname"
-    )
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
+    if not SQLALCHEMY_DATABASE_URI:
+        raise RuntimeError("DATABASE_URL doit être défini (PostgreSQL) en production.")
     MAIL_SUPPRESS = False

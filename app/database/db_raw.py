@@ -1,8 +1,7 @@
-"""NADA Flask - Raw SQL helpers using SQLAlchemy (compatible with SQLite & PostgreSQL).
+"""NADA Flask - Raw SQL helpers using SQLAlchemy (PostgreSQL).
 
-Provides execute() and query() helpers with %s-style placeholders (like psycopg),
-automatically converted to SQLAlchemy named parameters. Works with both SQLite
-(for testing) and PostgreSQL (production).
+Provides execute() and query() helpers with %s-style placeholders (converted to
+SQLAlchemy named parameters).
 """
 import re
 from typing import Any, Optional

@@ -29,11 +29,13 @@ def create_app(config_object=None):
         PERMANENT_SESSION_LIFETIME=timedelta(days=7),
     )
 
-    # Base de données : utiliser DATABASE_URL si défini, sinon SQLite par défaut
-    app.config.setdefault(
-        "SQLALCHEMY_DATABASE_URI",
-        os.getenv("DATABASE_URL", "sqlite:///nada.db"),
-    )
+    # Base de données : PostgreSQL requis via DATABASE_URL
+    database_url = os.getenv("DATABASE_URL")
+    if not database_url:
+        raise RuntimeError("DATABASE_URL doit être défini (PostgreSQL).")
+    if database_url.strip().lower().startswith("sqlite"):
+        raise RuntimeError("SQLite n'est plus supporté. Utilisez PostgreSQL (DATABASE_URL).")
+    app.config["SQLALCHEMY_DATABASE_URI"] = database_url
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
     # Surcharge optionnelle (tests, autre environnement)
@@ -74,12 +76,23 @@ def register_extensions(app):
 
 
 def _load_schema(app):
-    """Charge le schéma SQL brut pour les tables non gérées par SQLAlchemy."""
+    """Charge les schémas SQL bruts (tables non gérées par SQLAlchemy)."""
     import os
 
-    schema_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "schema.sql")
-    if os.path.exists(schema_path):
-        with open(schema_path, "r", encoding="utf-8") as f:
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    migrations_dir = os.path.join(base_dir, "database", "migrations")
+
+    # Order matters: base schema, then auth/forms alterations
+    sql_files = [
+        os.path.join(migrations_dir, "schema.sql"),
+        os.path.join(migrations_dir, "auth.sql"),
+        os.path.join(migrations_dir, "forms.sql"),
+    ]
+
+    for sql_path in sql_files:
+        if not os.path.exists(sql_path):
+            continue
+        with open(sql_path, "r", encoding="utf-8") as f:
             sql = f.read()
         # Remove full-line comments before splitting
         cleaned_lines = []
@@ -93,8 +106,48 @@ def _load_schema(app):
         for statement in cleaned_sql.split(";"):
             statement = statement.strip()
             if statement:
-                db.session.execute(text(statement))
-        db.session.commit()
+                try:
+                    db.session.execute(text(statement))
+                except Exception:
+                    db.session.rollback()
+                    # Ignore errors for idempotent migrations on Postgres/SQLite differences
+                    continue
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+
+    # Seed initial data if settings table is empty (best-effort)
+    seed_path = os.path.join(migrations_dir, "seed.sql")
+    if os.path.exists(seed_path):
+        try:
+            row = db.session.execute(text("SELECT COUNT(*) AS c FROM settings"))
+            count = row.scalar() or 0
+        except Exception:
+            db.session.rollback()
+            count = 0
+        if count == 0:
+            with open(seed_path, "r", encoding="utf-8") as f:
+                sql = f.read()
+            cleaned_lines = []
+            for line in sql.splitlines():
+                stripped = line.strip()
+                if stripped.startswith("--"):
+                    continue
+                cleaned_lines.append(line)
+            cleaned_sql = "\n".join(cleaned_lines)
+            for statement in cleaned_sql.split(";"):
+                statement = statement.strip()
+                if statement:
+                    try:
+                        db.session.execute(text(statement))
+                    except Exception:
+                        db.session.rollback()
+                        continue
+            try:
+                db.session.commit()
+            except Exception:
+                db.session.rollback()
 
 
 def register_blueprints(app):
