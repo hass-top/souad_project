@@ -33,7 +33,10 @@ COPY . .
 EXPOSE 5000
 
 # Create non-root user for security
-RUN useradd -m -u 1000 appuser
+RUN useradd -m -u 1000 appuser \
+    && mkdir -p /app/instance \
+    && chown -R appuser:appuser /app
+
 USER appuser
 
 # Default command
