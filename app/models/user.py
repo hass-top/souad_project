@@ -18,6 +18,9 @@ class User(db.Model):
     lang = db.Column(db.String(2), nullable=False, default="ar")
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     last_login = db.Column(db.DateTime)
+    email_verified = db.Column(db.Boolean, nullable=False, default=False)
+    confirmation_token = db.Column(db.String(100))
+    confirmed_at = db.Column(db.DateTime)
 
     def __repr__(self):
         return f"<User {self.email}>"
@@ -37,6 +40,22 @@ class User(db.Model):
         """Check if password is correct."""
         from werkzeug.security import check_password_hash
         return check_password_hash(self.password_hash, password)
+
+    def verify_token(self, token):
+        """Verify the confirmation token."""
+        s = URLSafeTimedSerializer(current_app.config["SECRET_KEY"])
+        try:
+            email = s.loads(token, salt="email-confirmation")
+            user = User.query.filter_by(email=email).first()
+            if user and not user.email_verified:
+                user.email_verified = True
+                user.confirmed_at = datetime.utcnow()
+                user.confirmation_token = None
+                db.session.add(user)
+                db.session.commit()
+            return user
+        except Exception:
+            return None
 
     @staticmethod
     def load_user(user_id):

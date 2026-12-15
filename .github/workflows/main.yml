@@ -42,7 +42,7 @@ jobs:
       
       - name: Run tests
         env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nada_test
+          TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nada_test
           SECRET_KEY: test-secret-key
           FLASK_ENV: testing
         run: |

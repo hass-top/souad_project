@@ -11,6 +11,22 @@ from ..security import clear_fails, record_fail, too_many_fails
 from ..session_utils import start_session
 
 
+def _generate_confirmation_token(user):
+    """Generate a confirmation token for a user."""
+    s = URLSafeTimedSerializer(current_app.config["SECRET_KEY"])
+    return s.dumps(user.email, salt="email-confirmation")
+
+
+def _confirm_token(token):
+    """Verify a confirmation token and return the email if valid."""
+    s = URLSafeTimedSerializer(current_app.config["SECRET_KEY"])
+    try:
+        email = s.loads(token, salt="email-confirmation")
+        return email
+    except (BadSignature, SignatureExpired):
+        return None
+
+
 def _validate_registration(name, email, pwd, pwd2):
     """Retourne un message d'erreur traduit, ou None si tout est valide."""
     if not name or not EMAIL_RE.match(email):
@@ -39,10 +55,11 @@ def register():
             flash(error, "error")
             return render_template("auth/register.html", form=form), 400
         user = execute(
-            """INSERT INTO users (full_name, email, phone, password_hash, lang)
-               VALUES (%s, %s, %s, %s, %s) RETURNING *""",
+            """INSERT INTO users (full_name, email, phone, password_hash, role, lang, created_at)
+               VALUES (%s, %s, %s, %s, 'user', %s, NOW()) RETURNING *""",
             (name[:150], email[:150], phone[:40], generate_password_hash(pwd), g.lang),
             returning=True,
+            one=True,
         )
         start_session(user)
         flash(tr("auth_welcome").format(name=user["full_name"]), "success")

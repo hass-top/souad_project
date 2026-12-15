@@ -83,6 +83,7 @@ def app():
 def _clean_state(app):
     """Base vide et configuration neutre avant chaque test."""
     app.config["NOTIFY_EMAIL"] = None
+    app.config["RESEND_API_KEY"] = None
     _truncate_all()
     yield
 

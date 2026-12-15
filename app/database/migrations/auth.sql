@@ -17,6 +17,21 @@ CREATE TABLE IF NOT EXISTS users (
     last_login    TIMESTAMP
 );
 
+-- Bases créées par d'anciennes versions (db.create_all) : rétablir les
+-- valeurs par défaut côté serveur, sans lesquelles l'inscription échoue.
+ALTER TABLE users ALTER COLUMN role       SET DEFAULT 'user';
+ALTER TABLE users ALTER COLUMN is_active  SET DEFAULT TRUE;
+ALTER TABLE users ALTER COLUMN lang       SET DEFAULT 'ar';
+ALTER TABLE users ALTER COLUMN created_at SET DEFAULT NOW();
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'users_role_check') THEN
+        ALTER TABLE users ADD CONSTRAINT users_role_check
+            CHECK (role IN ('user', 'admin'));
+    END IF;
+END $$;
+
 -- Lien des messages et des candidatures avec le compte qui les a envoyés
 ALTER TABLE contact_messages ADD COLUMN IF NOT EXISTS user_id    INT REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE contact_messages ADD COLUMN IF NOT EXISTS reply      TEXT;

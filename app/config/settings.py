@@ -16,6 +16,8 @@ class Config:
     
     # Mail/notification settings
     NOTIFY_EMAIL = os.getenv("NOTIFY_EMAIL")
+    RESEND_API_KEY = os.getenv("RESEND_API_KEY")
+    MAIL_FROM = os.getenv("MAIL_FROM", "NADA <onboarding@resend.dev>")
     MAIL_SERVER = os.getenv("MAIL_SERVER", "smtp.example.com")
     MAIL_PORT = int(os.getenv("MAIL_PORT", 587))
     MAIL_USE_TLS = os.getenv("MAIL_USE_TLS", "True").lower() in ("true", "1", "yes")
@@ -47,7 +49,7 @@ class TestingConfig(Config):
     DEBUG = True
     SQLALCHEMY_DATABASE_URI = os.getenv(
         "TEST_DATABASE_URL",
-        os.getenv("DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/nada_test")
+        "postgresql://postgres:postgres@localhost:5432/nada_test",
     )
     WTF_CSRF_ENABLED = False
     MAIL_SUPPRESS = True  # Don't send emails during testing

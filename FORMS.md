@@ -96,12 +96,25 @@ Language selection is available through:
 
 ## Form Security
 
-- All forms include CSRF protection (`{{ csrf() }}`)
-- WTForms validation with appropriate validators
-- Email format validation using `EMAIL_RE` regex
-- Minimum length checks on password fields
-- Consent checkbox required for public forms
-- Admin forms have additional permission checks
+- Custom CSRF protection: every POST must include the hidden `csrf_token` rendered by `csrf_token()` (session-based, see `app/blueprints/auth/security.py`).
+- Invalid/missing token: the user is redirected back with a flash message (no raw 400), and an external `Referer` is ignored to avoid open redirects.
+- Server-side validation lives in the view functions (`EMAIL_RE`, length limits, numeric bounds, consent) — `required`/`maxlength` in HTML are only a convenience.
+- Admin forms additionally require the `admin` role (`app/blueprints/admin/guard.py`).
+- Notification e-mails are sent through FormSubmit (`app/services/email.py`) when `NOTIFY_EMAIL` is configured.
+
+## Tests and notification check
+
+```bash
+# Tests (dedicated PostgreSQL database, name must contain "test")
+TEST_DATABASE_URL=postgresql://user:pass@localhost:5432/nada_test python -m pytest tests/ -v
+
+# Real e-mail check (FormSubmit)
+python scripts/test_email.py souadkassem605@gmail.com
+```
+
+FormSubmit requires a one-time activation: the first call answers
+`This form needs Activation...` and sends an "Activate Form" link to the inbox.
+Click it once; the next call must answer `"success":"true"`.
 
 ---
 

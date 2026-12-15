@@ -1,5 +1,6 @@
 """Tests for the notification e-mail service (FormSubmit)."""
 import urllib.parse
+import json
 from unittest.mock import MagicMock, patch
 
 from app.services.email import notify_email
@@ -64,11 +65,60 @@ def test_notify_email_sends_formsubmit_request(app):
 
     payload = urllib.parse.parse_qs(req.data.decode("utf-8"))
     assert payload["_subject"] == ["NADA — Test"]
+    assert req.get_header("Origin") == "https://souad-project.onrender.com"
+    assert req.get_header("Referer") == "https://souad-project.onrender.com/"
     assert payload["Nom"] == ["Ali Test"]
     assert payload["E-mail"] == ["ali@example.com"]
     # Empty/None values are not sent
     assert "Vide" not in payload
     assert "None" not in payload
+
+
+def test_notify_email_uses_resend_when_configured(app):
+    app.config["NOTIFY_EMAIL"] = "souadkassem605@gmail.com"
+    app.config["RESEND_API_KEY"] = "re_test_123"
+    app.config["MAIL_FROM"] = "NADA <noreply@nada.ma>"
+    calls = []
+
+    with patch("app.services.email.urllib.request.urlopen", _fake_urlopen_factory(calls)), \
+         patch("app.services.email.threading.Thread", _ImmediateThread):
+        with app.app_context():
+            notify_email("Nouvelle demande", {
+                "Nom": "<Ali>",
+                "E-mail": "ali@example.com",
+                "Message": "Bonjour & merci",
+                "Vide": "",
+            })
+
+    assert len(calls) == 1
+    req = calls[0]
+    assert req.full_url == "https://api.resend.com/emails"
+    assert req.get_header("Authorization") == "Bearer re_test_123"
+    assert req.get_header("Content-type") == "application/json"
+
+    body = json.loads(req.data.decode("utf-8"))
+    assert body["from"] == "NADA <noreply@nada.ma>"
+    assert body["to"] == ["souadkassem605@gmail.com"]
+    assert body["subject"] == "Nouvelle demande"
+    assert body["reply_to"] == "ali@example.com"
+    # HTML échappé (pas d'injection) et champs vides ignorés
+    assert "&lt;Ali&gt;" in body["html"]
+    assert "Bonjour &amp; merci" in body["html"]
+    assert "Vide" not in body["html"]
+
+
+def test_notify_email_resend_swallows_errors(app):
+    app.config["NOTIFY_EMAIL"] = "souadkassem605@gmail.com"
+    app.config["RESEND_API_KEY"] = "re_test_123"
+
+    def failing_urlopen(req, timeout=None):
+        raise OSError("network down")
+
+    with patch("app.services.email.urllib.request.urlopen", failing_urlopen), \
+         patch("app.services.email.threading.Thread", _ImmediateThread):
+        with app.app_context():
+            # Must not raise
+            notify_email("Sujet", {"Nom": "Ali"})
 
 
 def test_notify_email_swallows_network_errors(app):

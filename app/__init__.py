@@ -28,6 +28,9 @@ def create_app(config_object=None):
         SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE", "0") == "1",
         PERMANENT_SESSION_LIFETIME=timedelta(days=7),
         NOTIFY_EMAIL=os.getenv("NOTIFY_EMAIL"),
+        RESEND_API_KEY=os.getenv("RESEND_API_KEY"),
+        MAIL_FROM=os.getenv("MAIL_FROM") or "NADA <onboarding@resend.dev>",
+        SITE_URL=os.getenv("SITE_URL", "https://souad-project.onrender.com"),
     )
 
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
@@ -68,10 +71,11 @@ def register_extensions(app):
     def load_user(user_id):
         return User.query.get(int(user_id))
 
-    # Créer toutes les tables (modèles SQLAlchemy + schéma SQL brut)
+    # Schéma SQL canonique d'abord (défauts serveur, contraintes), puis les
+    # tables éventuellement manquantes du modèle SQLAlchemy.
     with app.app_context():
-        db.create_all()
         _load_schema(app)
+        db.create_all()
 
     from app.database.connection import close_db
     app.teardown_appcontext(close_db)
