@@ -15,7 +15,7 @@
   <table class="table">
     <thead><tr>
       <th>{{ t.f_name }}</th><th>{{ t.f_email }}</th><th>{{ t.adm_role }}</th><th>{{ t.adm_status }}</th>
-      <th>{{ t.adm_activity }}</th><th>{{ t.adm_last_login }}</th><th></th>
+      <th>{{ t.adm_activity }}</th><th></th>
     </tr></thead>
     <tbody>
     {% for u in users %}
@@ -27,7 +27,6 @@
         <td><span class="badge {{ 'badge-admin' if u.role == 'admin' else 'badge-read' }}">{{ t['role_' ~ u.role] }}</span></td>
         <td><span class="badge {{ 'badge-accepted' if u.is_active else 'badge-rejected' }}">{{ t.adm_active if u.is_active else t.adm_inactive }}</span></td>
         <td class="small">{{ icon('mail', 14) }} {{ u.n_messages }} · {{ icon('hand', 14) }} {{ u.n_apps }}</td>
-        <td class="small" dir="ltr">{{ u.last_login.strftime('%Y-%m-%d %H:%M') if u.last_login else '—' }}</td>
         <td class="actions">
           {% if not me %}
             {{ post_btn(url_for('admin.user_role', uid=u.id), t.adm_make_user if u.role == 'admin' else t.adm_make_admin,

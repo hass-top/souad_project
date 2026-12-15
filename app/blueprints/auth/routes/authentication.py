@@ -73,6 +73,9 @@ def login():
         start_session(user)
         flash(tr("auth_welcome").format(name=user["full_name"]), "success")
         if nxt:
+            # Do not send non-admin users into admin pages via a crafted next URL
+            if "/admin" in nxt and user.get("role") != "admin":
+                return redirect(url_for("auth.account"))
             return redirect(nxt)
         return redirect(url_for("admin.dashboard" if user["role"] == "admin" else "auth.account"))
     return render_template("auth/login.html", email="", next=nxt)
