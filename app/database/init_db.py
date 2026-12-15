@@ -2,8 +2,8 @@
 import click
 from flask import current_app
 from flask.cli import with_appcontext
-from extensions import db
-from models.user import User
+from app.extensions import db
+from app.models.user import User
 
 
 @click.command("init-db")
@@ -25,7 +25,7 @@ def create_admin_command(email, name, password):
     from werkzeug.security import generate_password_hash
     
     email = email.strip().lower()
-    if not email or not (2 <= len(password) >= 6):
+    if not email or len(password) < 6:
         click.echo("Invalid email or password too short (minimum 6 characters).")
         return
     
@@ -42,7 +42,6 @@ def create_admin_command(email, name, password):
         return
     
     # Create new admin user
-    from extensions import app as application
     admin_user = User(
         full_name=name,
         email=email,

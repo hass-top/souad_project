@@ -21,5 +21,5 @@ def test_home_page(client):
 
 def test_about_page(client):
     """Test the about page loads."""
-    response = client.get("/about")
+    response = client.get("/ar/about")
     assert response.status_code == 200

@@ -1,7 +1,7 @@
 """Fonctions utilitaires partagées par les vues."""
 from flask import g
 
-from db import query
+from app.database.connection import query
 
 
 def settings():

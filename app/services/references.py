@@ -2,7 +2,7 @@
 import secrets
 from datetime import datetime
 
-from db import query
+from app.database.connection import query
 
 REF_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 REF_TABLES = {"BEN": "beneficiary_requests", "VOL": "volunteers"}

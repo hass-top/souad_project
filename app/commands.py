@@ -3,10 +3,8 @@ import click
 from flask.cli import with_appcontext
 from werkzeug.security import generate_password_hash
 
-import auth
-from db import execute
-
-EMAIL_RE = auth.EMAIL_RE
+from app.blueprints.auth.config import EMAIL_RE, MIN_PASSWORD
+from app.database.connection import execute
 
 
 @click.command("create-admin")
@@ -17,7 +15,7 @@ EMAIL_RE = auth.EMAIL_RE
 def create_admin(email, name, password):
     """Crée (ou promeut) un compte administrateur."""
     email = email.strip().lower()
-    if not EMAIL_RE.match(email) or len(password) < auth.MIN_PASSWORD:
+    if not EMAIL_RE.match(email) or len(password) < MIN_PASSWORD:
         raise click.BadParameter(f"E-mail invalide ou mot de passe < {auth.MIN_PASSWORD} caractères.")
     execute(
         """INSERT INTO users (full_name, email, password_hash, role) VALUES (%s, %s, %s, 'admin')

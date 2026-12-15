@@ -1,7 +1,7 @@
 """Gestion de la session et de l'utilisateur courant."""
 from flask import g, session
 
-from db import execute, query
+from app.database.connection import execute, query
 
 
 def load_user():

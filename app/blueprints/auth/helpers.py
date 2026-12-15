@@ -1,7 +1,7 @@
 """Petits utilitaires partagés."""
 from flask import g
 
-from translations import T
+from app.translations import T
 
 
 def tr(key):

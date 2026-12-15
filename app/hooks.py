@@ -4,10 +4,11 @@ from datetime import datetime
 import psycopg
 from flask import abort, current_app, g, render_template, request, session, url_for
 
-import auth
-from site_data import (PROJECT_LOGOS, PROJECT_PHOTOS, PROJECT_TEAM, SITE_CONTACT,
-                       SITE_OFFICE, SITE_PROJECT_LEADS, SITE_VIDEOS)
-from translations import LANGS, T
+from app.blueprints.auth.security import check_csrf, csrf_token
+from app.blueprints.auth.session_utils import load_user
+from app.config.site_data import (PROJECT_LOGOS, PROJECT_PHOTOS, PROJECT_TEAM, SITE_CONTACT,
+                                  SITE_OFFICE, SITE_PROJECT_LEADS, SITE_VIDEOS)
+from app.translations import LANGS, T
 
 
 # ------------------------------------------------------------------ i18n + sécurité
@@ -15,7 +16,6 @@ def pull_lang(_endpoint, values):
     g.lang = (values or {}).pop("lang", None) or session.get("lang", "ar")
     if g.lang not in LANGS:
         g.lang = "ar"
-        abort(404)
     session["lang"] = g.lang
 
 
@@ -27,8 +27,8 @@ def add_lang(endpoint, values):
 def before():
     if request.endpoint == "static":
         return
-    auth.check_csrf()
-    auth.load_user()
+    check_csrf()
+    load_user()
 
 
 def inject():
@@ -48,7 +48,7 @@ def inject():
             return url_for("home", lang=args["lang"])
 
     return dict(t=T[lang], lang=lang, L=L, switch_url=switch_url,
-                current_user=g.get("user"), csrf_token=auth.csrf_token,
+                current_user=g.get("user"), csrf_token=csrf_token,
                 project_photos=PROJECT_PHOTOS, project_logos=PROJECT_LOGOS,
                 site_contact=SITE_CONTACT, site_office=SITE_OFFICE,
                 site_project_leads=SITE_PROJECT_LEADS, site_videos=SITE_VIDEOS,

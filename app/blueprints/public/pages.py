@@ -1,13 +1,11 @@
 """Pages publiques : accueil, à propos, projets, activités, contact."""
 from flask import abort, flash, g, redirect, render_template, request, session, url_for
 
-import auth
-from db import execute, query
-from helpers import settings
-from notifications import notify_email
-from translations import T
-
-EMAIL_RE = auth.EMAIL_RE
+from app.database.connection import execute, query
+from .helpers import settings
+from app.services.email import notify_email
+from app.translations import T
+from app.blueprints.auth.config import EMAIL_RE
 
 
 def root():

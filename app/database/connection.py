@@ -1,6 +1,7 @@
 """NADA Flask - Database connection management."""
 
 from . import db
+from .db_raw import execute, query  # noqa: F401  (re-exporté pour les routes)
 
 
 def get_db():

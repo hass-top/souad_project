@@ -1,13 +1,11 @@
 """Demandes publiques (sans compte) : bénéficiaire, bénévolat/adhésion, suivi."""
 from flask import flash, g, redirect, render_template, request, url_for
 
-import auth
-from db import execute, query
-from notifications import notify_email
-from references import new_reference
-from translations import T
-
-EMAIL_RE = auth.EMAIL_RE
+from app.database.connection import execute, query
+from app.services.email import notify_email
+from app.services.references import new_reference
+from app.translations import T
+from app.blueprints.auth.config import EMAIL_RE
 
 
 def beneficiaire():

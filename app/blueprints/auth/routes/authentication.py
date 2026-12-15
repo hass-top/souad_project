@@ -2,7 +2,7 @@
 from flask import flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from db import execute, query
+from app.database.connection import execute, query
 
 from ..blueprint import bp
 from ..config import EMAIL_RE, MIN_PASSWORD
