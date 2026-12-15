@@ -3,8 +3,8 @@ import pytest
 
 
 def test_admin_dashboard(client):
-    """Test the admin dashboard loads."""
-    response = client.get("/ar/admin/dashboard")
+    """Test the admin dashboard loads (redirects to login when not authenticated)."""
+    response = client.get("/ar/admin/")
     assert response.status_code in (200, 302)
 
 
