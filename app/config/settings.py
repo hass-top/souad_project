@@ -14,7 +14,8 @@ class Config:
     WTF_CSRF_ENABLED = True
     WTF_CSRF_TIME_LIMIT = 3600
     
-    # Mail settings
+    # Mail/notification settings
+    NOTIFY_EMAIL = os.getenv("NOTIFY_EMAIL")
     MAIL_SERVER = os.getenv("MAIL_SERVER", "smtp.example.com")
     MAIL_PORT = int(os.getenv("MAIL_PORT", 587))
     MAIL_USE_TLS = os.getenv("MAIL_USE_TLS", "True").lower() in ("true", "1", "yes")

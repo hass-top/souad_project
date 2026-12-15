@@ -118,9 +118,7 @@
     </div>
     <div class="container footer-bottom">
       <span>© {{ year }} {{ t.site_full }} — {{ t.footer_rights }}</span>
-      {% if not current_user %}
-        <a class="footer-admin-link" href="{{ url_for('auth.login') }}">{{ icon('login', 14) }} {{ t.footer_admin_login }}</a>
-      {% endif %}
+
       <span class="since">{{ icon('calendar', 15) }} {{ t.hero_kicker }}</span>
     </div>
   </footer>

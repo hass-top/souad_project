@@ -27,6 +27,7 @@ def create_app(config_object=None):
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE", "0") == "1",
         PERMANENT_SESSION_LIFETIME=timedelta(days=7),
+        NOTIFY_EMAIL=os.getenv("NOTIFY_EMAIL"),
     )
 
     # Base de données : PostgreSQL requis via DATABASE_URL
