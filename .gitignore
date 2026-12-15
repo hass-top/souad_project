@@ -1,20 +1,41 @@
-# Secrets et configuration locale
+# Flask project - .gitignore for NADA Association Website
+
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables
 .env
 
-# Environnements virtuels
-.venv/
-.venv.broken/
-venv/
+# Instance folder (database and config)
+instance/
 
-# Python
-__pycache__/
-*.py[cod]
+# Media files
+static/img/photos/
+static/img/logos/
+
+# SQLAlchemy / migrations
+*.db
+*.sqlite
+.migrations/
+
+# Distribution / packaging
+/dist
+/build
 *.egg-info/
 
-# Logs et fichiers d'exécution
+# Logs
 *.log
-.nada.pid
 
-# Sauvegardes de la base
-sauvegardes/
-*.dump
+# Office files backup
+*.~1
+*.~2
+
+# Secret configuration
+.secret

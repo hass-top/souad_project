@@ -1,5 +1,37 @@
-Flask>=3.1
-psycopg[binary]>=3.2
-python-dotenv>=1.0
-waitress>=3.0
-gunicorn>=23.0; sys_platform != "win32"
+# Flask requirements for NADA Association Website
+Flask>=3.1.0
+Flask-Login>=0.6.0
+Flask-Migrate>=4.1.0
+Flask-Mail>=0.0.12
+Flask-WTF>=1.2.0
+python-dotenv>=1.0.0
+
+# Database
+psycopg[binary]>=3.2.0
+SQLAlchemy>=2.0.0
+
+# Authentication & Security
+bcrypt>=4.1.0
+itsdangerous>=2.1.0
+werkzeug>=3.1.0
+
+# Form handling
+WTForms>=3.1.0
+
+# Testing
+pytest>=8.1.0
+pytest-flask>=1.2.0
+
+# Development
+flask>=3.1.0
+gunicorn>=23.0.0
+waitress>=3.0.0
+
+# i18n (if needed)
+babel>=2.12.0
+
+# Admin interface (if using Flask-Admin)
+flask-admin>=2.1.0
+
+# PDF generation (if needed)
+reportlab>=4.2.0
