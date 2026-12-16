@@ -17,11 +17,6 @@
     <label>{{ t.f_city }}<input name="city" maxlength="100" value="{{ form.get('city','') }}"></label>
   </div>
   <div class="form-row form-row-3">
-    <label>{{ t.adm_role }}
-      <select name="role">
-        <option value="user" {{ 'selected' if form.get('role') != 'admin' }}>{{ t.role_user }}</option>
-        <option value="admin" {{ 'selected' if form.get('role') == 'admin' }}>{{ t.role_admin }}</option>
-      </select></label>
     <label>{{ t.f_lang }}
       <select name="lang">
         <option value="ar" {{ 'selected' if form.get('lang') == 'ar' }}>العربية</option>

@@ -13,6 +13,10 @@ from ..helpers import tr
 @bp.route("/account")
 @login_required
 def account():
+    # Redirect admins to dashboard instead of account page
+    if g.user.role == "admin":
+        return redirect(url_for("admin.dashboard"))
+    
     uid = g.user["id"]
     return render_template(
         "auth/account.html",

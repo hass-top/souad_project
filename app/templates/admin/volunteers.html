@@ -12,35 +12,41 @@
 </div>
 
 <div class="table-wrap">
-  <table class="table">
+  <table class="table table-volunteers">
     <thead><tr>
-      <th>{{ t.adm_reference }} / {{ t.f_name }}</th><th>{{ t.f_phone }} / {{ t.f_email }}</th>
-      <th>{{ t.adm_request_type }}</th><th>{{ t.f_city }} / {{ t.nav_projects }}</th>
-      <th>{{ t.f_profession }} / {{ t.f_skills }}</th><th>{{ t.adm_status }}</th><th></th>
+      <th class="col-ref">{{ t.adm_reference }} / {{ t.f_name }}</th>
+      <th class="col-contact">{{ t.f_phone }} / {{ t.f_email }}</th>
+      <th class="col-type">{{ t.adm_request_type }}</th>
+      <th class="col-city">{{ t.f_city }}</th>
+      <th class="col-project">{{ t.nav_projects }}</th>
+      <th class="col-status">{{ t.adm_status }}</th>
+      <th class="col-actions"></th>
     </tr></thead>
     <tbody>
     {% for v in volunteers %}
       <tr>
-        <td><b>{{ v.full_name }}</b>
-          <div class="muted small" dir="ltr">{{ v.reference }}</div>
-          <div class="muted small" dir="ltr">{{ v.created_at.strftime('%Y-%m-%d') }}</div></td>
-        <td><span dir="ltr">{{ v.phone }}</span>
-          {% if v.email %}<br><a class="small" href="mailto:{{ v.email }}" dir="ltr">{{ v.email }}</a>{% endif %}</td>
-        <td><span class="type-pill type-{{ v.request_type or 'volunteer' }}">{{ t['type_' ~ (v.request_type or 'volunteer')] }}</span></td>
-        <td>{{ v.city or '—' }}<div class="muted small">{{ L(v, 'title') if v.title_ar else '—' }}</div></td>
-        <td class="msg">
-          {% if v.profession %}<b>{{ v.profession }}</b>{% endif %}
-          {% if v.skills %}<div class="small muted clamp">{{ v.skills }}</div>{% endif %}
-          {% if v.availability %}<div class="small">{{ v.availability }}</div>{% endif %}
-          {% if v.motivation %}<div class="small muted clamp">{{ v.motivation }}</div>{% endif %}
-          {% if not (v.profession or v.skills or v.availability or v.motivation) %}—{% endif %}
+        <td class="col-ref">
+          <div class="name"><b>{{ v.full_name }}</b></div>
+          <div class="ref muted small" dir="ltr">{{ v.reference }}</div>
+          <div class="date muted small" dir="ltr">{{ v.created_at.strftime('%Y-%m-%d') }}</div>
         </td>
-        <td>{{ badge(v.status) }}</td>
-        <td class="actions">
-          {% if v.status != 'accepted' %}{{ post_btn(url_for('admin.volunteer_status', vid=v.id), t.adm_accept, 'btn btn-xs', fields={'status': 'accepted'}) }}{% endif %}
-          {% if v.status != 'rejected' %}{{ post_btn(url_for('admin.volunteer_status', vid=v.id), t.adm_reject, 'btn btn-xs btn-ghost', fields={'status': 'rejected'}) }}{% endif %}
-          {% if v.status != 'pending' %}{{ post_btn(url_for('admin.volunteer_status', vid=v.id), t.adm_reset, 'btn btn-xs btn-ghost', fields={'status': 'pending'}) }}{% endif %}
-          {{ post_btn(url_for('admin.volunteer_delete', vid=v.id), t.adm_delete, 'btn btn-xs btn-danger', confirm=True) }}
+        <td class="col-contact">
+          <span dir="ltr">{{ v.phone }}</span>
+          {% if v.email %}<br><a class="small" href="mailto:{{ v.email }}" dir="ltr">{{ v.email }}</a>{% endif %}
+        </td>
+        <td class="col-type">
+          <span class="type-pill type-{{ v.request_type or 'volunteer' }}">{{ t['type_' ~ (v.request_type or 'volunteer')] }}</span>
+        </td>
+        <td class="col-city">{{ v.city or '—' }}</td>
+        <td class="col-project"><div class="small muted clamp">{{ L(v, 'title') if v.title_ar else '—' }}</div></td>
+        <td class="col-status">{{ badge(v.status) }}</td>
+        <td class="col-actions">
+          <div class="actions-group">
+            {% if v.status != 'accepted' %}{{ post_btn(url_for('admin.volunteer_status', vid=v.id), t.adm_accept, 'btn btn-xs', fields={'status': 'accepted'}) }}{% endif %}
+            {% if v.status != 'rejected' %}{{ post_btn(url_for('admin.volunteer_status', vid=v.id), t.adm_reject, 'btn btn-xs btn-ghost', fields={'status': 'rejected'}) }}{% endif %}
+            {% if v.status != 'pending' %}{{ post_btn(url_for('admin.volunteer_status', vid=v.id), t.adm_reset, 'btn btn-xs btn-ghost', fields={'status': 'pending'}) }}{% endif %}
+            {{ post_btn(url_for('admin.volunteer_delete', vid=v.id), t.adm_delete, 'btn btn-xs btn-danger', confirm=True) }}
+          </div>
         </td>
       </tr>
     {% else %}

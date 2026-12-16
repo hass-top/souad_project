@@ -31,7 +31,8 @@ def user_new():
         name = form.get("full_name", "").strip()
         email = form.get("email", "").strip().lower()
         pwd = form.get("password", "")
-        role = form.get("role") if form.get("role") in ("user", "admin") else "user"
+        # 🔒 SECURITY: All new users created as regular users only - no admin role option
+        role = "user"
         lang = form.get("lang") if form.get("lang") in ("ar", "fr") else g.lang
         error = None
         if not name or not EMAIL_RE.match(email):

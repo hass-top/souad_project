@@ -55,8 +55,10 @@
               <button type="submit" class="icon-btn danger" title="{{ t.nav_logout }}">{{ icon('logout', 19) }}<span class="only-mobile">{{ t.nav_logout }}</span></button>
             </form>
           {% endif %}
+          {% if not current_user or current_user.role != 'admin' %}
           <a href="{{ url_for('track') }}" class="nav-link {{ 'active' if ep == 'track' }}">{{ icon('search', 18) }}<span>{{ t.nav_track }}</span></a>
           <a href="{{ url_for('join') }}" class="btn btn-sm {{ 'active' if ep == 'join' }}">{{ icon('heart', 17) }} {{ t.nav_join }}</a>
+          {% endif %}
         </div>
       </nav>
 
@@ -100,8 +102,10 @@
         <h3>{{ t.footer_participate }}</h3>
         <ul class="flinks">
           <li><a href="{{ url_for('beneficiaire') }}">{{ icon('chevron', 14) }}{{ t.footer_beneficiary }}</a></li>
+          {% if not current_user or current_user.role != 'admin' %}
           <li><a href="{{ url_for('join') }}">{{ icon('chevron', 14) }}{{ t.footer_join }}</a></li>
           <li><a href="{{ url_for('track') }}">{{ icon('chevron', 14) }}{{ t.footer_track }}</a></li>
+          {% endif %}
           {% if current_user %}
             <li><a href="{{ url_for('auth.account') }}">{{ icon('chevron', 14) }}{{ t.nav_account }}</a></li>
           {% endif %}

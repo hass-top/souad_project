@@ -918,3 +918,50 @@ body.lb-open { overflow: hidden; }
 .form-status.ok { background: var(--g-100); color: var(--g-800); border: 1px solid var(--g-200); }
 .form-status.err { background: #fdf0ee; color: var(--danger); border: 1px solid #f0c0bb; }
 form[data-sending] button[type="submit"] { opacity: .7; cursor: progress; }
+
+/* ---------- volunteers table ---------- */
+.table-volunteers th.col-ref,
+.table-volunteers td.col-ref { width: 22%; }
+.table-volunteers th.col-contact,
+.table-volunteers td.col-contact { width: 18%; }
+.table-volunteers th.col-type,
+.table-volunteers td.col-type { width: 12%; }
+.table-volunteers th.col-city,
+.table-volunteers td.col-city { width: 12%; }
+.table-volunteers th.col-project,
+.table-volunteers td.col-project { width: 15%; }
+.table-volunteers th.col-status,
+.table-volunteers td.col-status { width: 11%; }
+.table-volunteers th.col-actions,
+.table-volunteers td.col-actions { width: 10%; }
+
+.table-volunteers .name { font-size: 1em; font-weight: 700; }
+.table-volunteers .ref { font-family: "Plus Jakarta Sans", monospace; font-size: .82em; letter-spacing: .04em; color: var(--muted); }
+.table-volunteers .date { font-size: .82em; color: var(--muted); }
+
+.table-volunteers .actions-group {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.table-volunteers .actions-group .btn-xs {
+  white-space: nowrap;
+  font-size: .78em;
+  padding: 4px 8px;
+}
+
+.table-volunteers .col-contact a.small {
+  font-size: .82em;
+  color: var(--g-600);
+}
+
+.table-volunteers .col-contact a.small:hover { text-decoration: underline; }
+
+@media (max-width: 900px) {
+  .table-volunteers th.col-project,
+  .table-volunteers td.col-project { display: none; }
+  .table-volunteers th.col-city,
+  .table-volunteers td.col-city { width: 15%; }
+}
